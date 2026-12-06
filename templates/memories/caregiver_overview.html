@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Memories for {{ current_patient.full_name }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Memory Albums</li>
+            </ol>
+        </nav>
+        <h1 class="h2 fw-bold text-dark mb-0">Memory Albums: {{ current_patient.full_name }}</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'memories:person_create' current_patient.id %}" class="btn btn-primary-accessible btn-accessible">
+            <span>➕</span> Add Familiar Person
+        </a>
+        <a href="{% url 'memories:memory_create' current_patient.id %}" class="btn btn-secondary-accessible btn-accessible">
+            <span>➕</span> Add Life Story
+        </a>
+    </div>
+</div>
+
+<!-- Switch Patient Dropdown (if multiple managed) -->
+{% if patients|length > 1 %}
+    <div class="card card-accessible p-3 mb-4">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <label class="fw-bold text-dark text-nowrap">Switch Patient:</label>
+            <select class="form-select accessible-input" onchange="location = this.value;">
+                {% for p in patients %}
+                    <option value="{% url 'memories:caregiver_overview_patient' p.id %}" {% if p.id == current_patient.id %}selected{% endif %}>
+                        {{ p.full_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+{% endif %}
+
+<!-- SECTION 1: PEOPLE I KNOW -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 fw-bold text-dark mb-0">👥 People I Know Album ({{ people.count }})</h2>
+        <a href="{% url 'memories:person_create' current_patient.id %}" class="btn btn-sm btn-outline-success fw-bold">+ Add Person</a>
+    </div>
+
+    {% if people %}
+        <div class="row g-4">
+            {% for person in people %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-accessible h-100 p-3 d-flex flex-column">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% if person.photograph %}
+                                <img src="{{ person.photograph.url }}" alt="{{ person.name }}" class="rounded-circle border border-3 border-success object-fit-cover" width="70" height="70">
+                            {% else %}
+                                <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 70px; height: 70px;">
+                                    {{ person.name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h3 class="h5 fw-bold text-dark mb-1">{{ person.name }}</h3>
+                                <span class="badge bg-success-subtle text-success border border-success">{{ person.get_relationship_display }}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-muted small mb-3 flex-grow-1">{{ person.short_description|truncatewords:25 }}</p>
+
+                        {% if person.voice_note %}
+                            <div class="mb-3">
+                                <small class="text-success fw-bold d-block mb-1">🔊 Voice Note:</small>
+                                <audio controls class="w-100" style="height: 36px;">
+                                    <source src="{{ person.voice_note.url }}">
+                                </audio>
+                            </div>
+                        {% endif %}
+
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="{% url 'memories:person_edit' person.id %}" class="btn btn-sm btn-outline-secondary flex-grow-1 fw-bold">Edit</a>
+                            <a href="{% url 'memories:person_delete' person.id %}" class="btn btn-sm btn-outline-danger fw-bold">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <p class="text-muted mb-2">No people added to this album yet.</p>
+            <div>
+                <a href="{% url 'memories:person_create' current_patient.id %}" class="btn btn-sm btn-success fw-bold">Add First Person</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<!-- SECTION 2: LIFE STORIES & CULTURAL MEMORIES -->
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 fw-bold text-dark mb-0">📖 Life Stories & Cultural Celebrations ({{ memories.count }})</h2>
+        <a href="{% url 'memories:memory_create' current_patient.id %}" class="btn btn-sm btn-outline-success fw-bold">+ Add Story</a>
+    </div>
+
+    {% if memories %}
+        <div class="row g-4">
+            {% for memory in memories %}
+                <div class="col-md-6">
+                    <div class="card card-accessible h-100 p-4 d-flex flex-column">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge bg-success">{{ memory.get_category_display }}</span>
+                            {% if memory.festival_name %}
+                                <span class="badge bg-warning text-dark">🌾 {{ memory.festival_name }}</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="h5 fw-bold text-dark mb-2">{{ memory.title }}</h3>
+                        <p class="text-muted small mb-3 flex-grow-1">{{ memory.description|truncatewords:40 }}</p>
+
+                        {% if memory.photograph %}
+                            <img src="{{ memory.photograph.url }}" alt="{{ memory.title }}" class="rounded-3 mb-3 object-fit-cover" style="max-height: 180px; width: 100%;">
+                        {% endif %}
+
+                        {% if memory.voice_recording %}
+                            <div class="mb-3">
+                                <small class="text-success fw-bold d-block mb-1">🎵 Audio Recording:</small>
+                                <audio controls class="w-100" style="height: 36px;">
+                                    <source src="{{ memory.voice_recording.url }}">
+                                </audio>
+                            </div>
+                        {% endif %}
+
+                        <div class="mt-auto d-flex gap-2">
+                            <a href="{% url 'memories:memory_edit' memory.id %}" class="btn btn-sm btn-outline-secondary flex-grow-1 fw-bold">Edit Story</a>
+                            <a href="{% url 'memories:memory_delete' memory.id %}" class="btn btn-sm btn-outline-danger fw-bold">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <p class="text-muted mb-2">No life stories recorded yet.</p>
+            <div>
+                <a href="{% url 'memories:memory_create' current_patient.id %}" class="btn btn-sm btn-success fw-bold">Add First Memory</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

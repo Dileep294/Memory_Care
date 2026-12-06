@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <div class="mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'reminders:caregiver_list' %}" class="text-success fw-bold">Reminders</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="h2 fw-bold text-dark mt-2">{{ title }}</h1>
+                <p class="text-muted fs-5">Set up medication times, appointments, or daily routines for your loved one.</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-accessible mb-4" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.patient.id_for_label }}" class="form-label accessible-label">{{ form.patient.label }} *</label>
+                    {{ form.patient }}
+                    {% if form.patient.errors %}<div class="text-danger fw-bold">{{ form.patient.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.category.id_for_label }}" class="form-label accessible-label">{{ form.category.label }} *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<div class="text-danger fw-bold">{{ form.category.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.repeat_pattern.id_for_label }}" class="form-label accessible-label">{{ form.repeat_pattern.label }} *</label>
+                        {{ form.repeat_pattern }}
+                        {% if form.repeat_pattern.errors %}<div class="text-danger fw-bold">{{ form.repeat_pattern.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label accessible-label">{{ form.title.label }} *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger fw-bold">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label accessible-label">{{ form.description.label }}</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger fw-bold">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="{{ form.reminder_datetime.id_for_label }}" class="form-label accessible-label">{{ form.reminder_datetime.label }} *</label>
+                        {{ form.reminder_datetime }}
+                        <small class="text-muted d-block mt-1">{{ form.reminder_datetime.help_text }}</small>
+                        {% if form.reminder_datetime.errors %}<div class="text-danger fw-bold">{{ form.reminder_datetime.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.status.id_for_label }}" class="form-label accessible-label">{{ form.status.label }} *</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}<div class="text-danger fw-bold">{{ form.status.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <button type="submit" class="btn btn-primary-accessible btn-accessible px-4">
+                        <span>💾 Save Reminder</span>
+                    </button>
+                    <a href="{% url 'reminders:caregiver_list' %}" class="btn btn-outline-secondary btn-accessible px-4">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

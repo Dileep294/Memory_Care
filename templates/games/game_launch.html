@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Playing {{ game.title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="card card-accessible p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <a href="{% url 'games:list' %}" class="btn btn-sm btn-outline-secondary fw-bold mb-1">
+                ← Exit Game
+            </a>
+            <h1 class="h3 fw-bold text-dark mb-0">{{ game.title }}</h1>
+        </div>
+
+        <!-- Telemetry HUD -->
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">Time</span>
+                <span class="fs-4 fw-bold text-dark" id="game-timer">00:00</span>
+            </div>
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">Mistakes</span>
+                <span class="fs-4 fw-bold text-warning" id="game-mistakes">0</span>
+            </div>
+            <div class="bg-success-subtle px-3 py-2 rounded-3 border border-success text-center">
+                <span class="d-block small text-success">Score</span>
+                <span class="fs-4 fw-bold text-success" id="game-score">100</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Cognitive Activity Arena -->
+<div class="card card-accessible p-4 p-md-5 text-center mb-4">
+    <h2 class="h4 fw-bold text-success mb-2">Familiar North Eastern Cultural Items</h2>
+    <p class="fs-5 text-muted mb-4">Tap on any matching pair or recognized cultural object below:</p>
+
+    <!-- Cultural Content Grid -->
+    <div class="row g-3 justify-content-center mb-4" id="content-grid">
+        {% for item in content_items %}
+            <div class="col-6 col-sm-4 col-md-3">
+                <div class="card card-accessible p-3 h-100 bg-light border-2 text-center content-card" data-id="{{ item.id }}" style="cursor: pointer; transition: transform 0.2s;">
+                    <div class="display-4 mb-2">
+                        {% if item.category == 'FOOD' %}🍲{% elif item.category == 'FESTIVAL' %}🌾{% elif item.category == 'NATURE_ANIMAL' %}🦏{% else %}🧣{% endif %}
+                    </div>
+                    <strong class="fs-5 text-dark d-block mb-1">{{ item.name }}</strong>
+                    <span class="badge bg-success-subtle text-success border border-success mb-1">{{ item.assamese_translation }}</span>
+                    <small class="text-muted d-block">{{ item.english_translation }}</small>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="p-4 bg-light rounded-3">
+                    <p class="fs-5 text-muted mb-0">Loading cultural memory items...</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Completion Action -->
+    <div class="d-flex justify-content-center mt-3">
+        <button type="button" class="btn btn-primary-accessible btn-accessible fs-4 px-5 py-3" id="finish-game-btn">
+            <span>🎉 Finish Activity & Save Score</span>
+        </button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let seconds = 0;
+    let mistakes = 0;
+    let score = 100;
+    const timerElem = document.getElementById('game-timer');
+    const mistakesElem = document.getElementById('game-mistakes');
+    const scoreElem = document.getElementById('game-score');
+
+    // Run simple timer
+    const timerInterval = setInterval(function () {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timerElem.textContent = mins + ':' + secs;
+    }, 1000);
+
+    // Card interactions
+    document.querySelectorAll('.content-card').forEach(function (card) {
+        card.addEventListener('click', function () {
+            this.classList.toggle('border-success');
+            this.classList.toggle('bg-success-subtle');
+        });
+    });
+
+    // Submit telemetry to Result API
+    document.getElementById('finish-game-btn').addEventListener('click', function () {
+        clearInterval(timerInterval);
+        this.disabled = true;
+        this.innerHTML = '<span>⏳ Saving Session...</span>';
+
+        fetch("{% url 'games:api_save_session' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                game_id: {{ game.id }},
+                score: score,
+                max_score: 100,
+                time_taken_seconds: seconds,
+                mistakes_count: mistakes,
+                difficulty_level: "{{ game.difficulty_level }}"
+            })
+        })
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (data) {
+            if (data.status === 'success') {
+                window.location.href = data.summary_url;
+            } else {
+                alert('Error recording score: ' + (data.message || 'Please try again.'));
+            }
+        })
+        .catch(function (err) {
+            alert('Network error while saving score.');
+        });
+    });
+});
+</script>
+{% endblock %}

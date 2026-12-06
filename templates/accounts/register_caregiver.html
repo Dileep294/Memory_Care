@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Caregiver Registration - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <div class="text-center mb-4">
+                <span class="fs-1">🤝🩺</span>
+                <h1 class="h2 fw-bold text-dark mt-2">Caregiver Registration</h1>
+                <p class="text-muted fs-5">Set up your caregiver portal to support and monitor your loved ones.</p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:register_caregiver' %}" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-accessible mb-3" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.username.id_for_label }}" class="form-label accessible-label">{{ form.username.label }} *</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<div class="text-danger fw-bold">{{ form.username.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label accessible-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label accessible-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.email.id_for_label }}" class="form-label accessible-label">{{ form.email.label }}</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger fw-bold">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label accessible-label">{{ form.phone_number.label }}</label>
+                        {{ form.phone_number }}
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="{{ form.relationship_to_patient.id_for_label }}" class="form-label accessible-label">{{ form.relationship_to_patient.label }}</label>
+                        {{ form.relationship_to_patient }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.password.id_for_label }}" class="form-label accessible-label">{{ form.password.label }} *</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<div class="text-danger fw-bold">{{ form.password.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.confirm_password.id_for_label }}" class="form-label accessible-label">{{ form.confirm_password.label }} *</label>
+                    {{ form.confirm_password }}
+                    {% if form.confirm_password.errors %}<div class="text-danger fw-bold">{{ form.confirm_password.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary-accessible btn-accessible">
+                        <span>Register as Caregiver</span>
+                    </button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="fs-5 mb-0">Already registered? <a href="{% url 'accounts:login' %}" class="fw-bold text-success">Sign in here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

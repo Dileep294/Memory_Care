@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "How to Play" %} {{ game.title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <a href="{% url 'games:list' %}" class="btn btn-sm btn-outline-success fw-bold">
+                    ← {% trans "Back to All Games" %}
+                </a>
+            </nav>
+
+            <div class="text-center mb-4">
+                <span class="display-3">📖</span>
+                <h1 class="display-6 fw-bold text-dark mt-2">{% trans "How to Play" %}: {{ game.title }}</h1>
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <span class="badge bg-success fs-6 px-3 py-2">{{ game.get_category_display }}</span>
+                    <span class="badge bg-light text-dark border fs-6 px-3 py-2">{{ game.get_difficulty_level_display }}</span>
+                </div>
+            </div>
+
+            <!-- Big Easy-to-Read Instructions -->
+            <div class="bg-light p-4 rounded-4 mb-4 border border-2 border-success">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h4 fw-bold text-success mb-0">🌿 {% trans "Simple Instructions:" %}</h2>
+                    <!-- Spoken Voice Assistant Button -->
+                    <button type="button" 
+                            class="btn btn-outline-success btn-accessible fs-5 px-3 py-2"
+                            id="speak-instructions-btn"
+                            data-voice-speak="How to play {{ game.title }}. {{ game.instructions }}. Take your time, there is no hurry."
+                            data-voice-en="How to play {{ game.title }}. {{ game.instructions }}. Take your time, there is no hurry."
+                            data-voice-as="খেলৰ নিৰ্দেশনা: {{ game.title }}। {{ game.instructions }}। শান্তভাৱে খেলক, কোনো খৰখেদা নাই।"
+                            data-voice-hi="खेलने का तरीका: {{ game.title }}। {{ game.instructions }}। आराम से खेलें, कोई जल्दबाजी नहीं है।"
+                            data-voice-button-only="true">
+                        🔊 {% trans "Listen to Instructions" %}
+                    </button>
+                </div>
+                <div id="game-instructions-text" class="fs-4 text-dark lh-lg" style="white-space: pre-line;">
+                    {{ game.instructions }}
+                </div>
+            </div>
+
+            <!-- Encouragement Note -->
+            <div class="alert alert-info alert-accessible mb-4">
+                <p class="mb-0 fs-5">
+                    💡 <strong>{% trans "Take your time: There is no rush or timer pressure. Play comfortably and enjoy the familiar pictures!" %}</strong>
+                </p>
+            </div>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'games:play' game.slug %}" class="btn btn-primary-accessible btn-accessible fs-3 py-3">
+                    <span>▶️ {% trans "Start Playing Now" %}</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

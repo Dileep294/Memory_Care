@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Today's Schedule" %} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-sm btn-outline-success fw-bold mb-2">
+                    ← {% trans "Back to My Daily Space" %}
+                </a>
+            </nav>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                {% trans "Today's Schedule" %} 🌸
+            </h1>
+            <p class="fs-4 text-muted mb-0">{{ today|date:"l, F j, Y" }}</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- Voice Announcement for Entire Schedule -->
+            <button type="button"
+                    class="btn btn-outline-success btn-accessible fs-5 px-3 py-2 fw-bold"
+                    id="announce-schedule-btn"
+                    data-voice-speak="Namaste {{ patient.full_name }}. Here is your schedule for today. You have {{ medications|length }} medications and {{ routines|length }} daily routines planned. Please take your time and follow each step gently."
+                    data-voice-en="Namaste {{ patient.full_name }}. Here is your schedule for today. You have {{ medications|length }} medications and {{ routines|length }} daily routines planned. Please take your time and follow each step gently."
+                    data-voice-as="নমস্কাৰ {{ patient.full_name }}। এইয়া আপোনাৰ আজিৰ সময়সূচী। আপোনাৰ বাবে আজি {{ medications|length }} টা ঔষধ আৰু {{ routines|length }} টা নিয়মীয়া কাম আছে। শান্তভাৱে অনুসৰণ কৰক।"
+                    data-voice-hi="नमस्ते {{ patient.full_name }}। यह आपका आज का शेड्यूल है। आपकी आज {{ medications|length }} दवाइयाँ और {{ routines|length }} दैनिक दिनचर्या निर्धारित हैं। आराम से पालन करें।"
+                    data-voice-button-only="true">
+                🔊 {% trans "Announce Today's Schedule" %}
+            </button>
+            <span class="badge bg-success-subtle text-success fs-5 p-3 border border-success">
+                {{ patient.full_name }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- SECTION 1: MEDICATIONS -->
+<section class="mb-5" aria-labelledby="medications-heading">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="fs-2">💊</span>
+        <h2 id="medications-heading" class="h3 fw-bold text-dark mb-0">{% trans "Today's Medicines" %}</h2>
+    </div>
+
+    {% if medications %}
+        <div class="row g-4">
+            {% for med in medications %}
+                <div class="col-md-6">
+                    <div class="card card-accessible p-4 h-100 {% if med.status == 'DONE' %}border-success bg-success-subtle{% elif med.status == 'MISSED' %}border-danger bg-danger-subtle{% else %}border-warning bg-light{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-dark fs-5 px-3 py-2">
+                                    ⏰ {{ med.reminder_datetime|time:"h:i A" }}
+                                </span>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-secondary" 
+                                        title="Speak medicine reminder" 
+                                        data-voice-speak="Medicine reminder: {{ med.title }}. Scheduled for {{ med.reminder_datetime|time:'h:i A' }}. {{ med.description }}"
+                                        data-voice-en="Medicine reminder: {{ med.title }}. Scheduled for {{ med.reminder_datetime|time:'h:i A' }}. {{ med.description }}"
+                                        data-voice-as="ঔষধৰ সোঁৱৰণি: {{ med.title }}। সময় {{ med.reminder_datetime|time:'h:i A' }}। {{ med.description }}"
+                                        data-voice-hi="दवाई का स्मरण: {{ med.title }}। समय {{ med.reminder_datetime|time:'h:i A' }}। {{ med.description }}"
+                                        data-voice-button-only="true">
+                                    🔊 {% trans "Listen to Instructions" %}
+                                </button>
+                            </div>
+                            {% if med.status == 'DONE' %}
+                                <span class="badge bg-success fs-5 px-3 py-2">✓ {% trans "Taken" %}</span>
+                            {% elif med.status == 'MISSED' %}
+                                <span class="badge bg-danger fs-6 px-2 py-1">{% trans "Due Earlier" %}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark fs-6 px-2 py-1">{% trans "Upcoming" %}</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="h4 fw-bold text-dark mb-2">{{ med.title }}</h3>
+                        {% if med.description %}
+                            <p class="fs-5 text-muted mb-3">{{ med.description }}</p>
+                        {% endif %}
+
+                        <div class="mt-auto pt-2">
+                            {% if med.status == 'DONE' %}
+                                <div class="text-success fw-bold fs-5">
+                                    ✓ Completed at {{ med.completed_at|time:"h:i A"|default:"earlier today" }}. Wonderful job!
+                                </div>
+                            {% else %}
+                                <form method="post" action="{% url 'reminders:complete' med.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary-accessible btn-accessible w-100 fs-4 py-3">
+                                        <span>✓</span> {% trans "I Have Taken This Medicine" %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <p class="fs-4 text-success fw-bold mb-1">🌿 {% trans "No medications scheduled for today!" %}</p>
+            <p class="text-muted fs-5 mb-0">{% trans "You are all caught up. Have a peaceful day." %}</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- SECTION 2: DAILY ROUTINES & ACTIVITIES -->
+<section class="mb-5" aria-labelledby="routines-heading">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="fs-2">🌿</span>
+        <h2 id="routines-heading" class="h3 fw-bold text-dark mb-0">{% trans "Daily Routine & Activities" %}</h2>
+    </div>
+
+    {% if routines %}
+        <div class="row g-4">
+            {% for routine in routines %}
+                <div class="col-md-6">
+                    <div class="card card-accessible p-4 h-100 {% if routine.status == 'DONE' %}border-success bg-success-subtle{% else %}bg-light{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <span class="badge bg-secondary fs-5 px-3 py-2">
+                                ⏰ {{ routine.reminder_datetime|time:"h:i A" }}
+                            </span>
+                            {% if routine.status == 'DONE' %}
+                                <span class="badge bg-success fs-5 px-3 py-2">✓ {% trans "Completed" %}</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="h4 fw-bold text-dark mb-2">{{ routine.title }}</h3>
+                        {% if routine.description %}
+                            <p class="fs-5 text-muted mb-3">{{ routine.description }}</p>
+                        {% endif %}
+
+                        <div class="mt-auto pt-2">
+                            {% if routine.status == 'DONE' %}
+                                <div class="text-success fw-bold fs-5">
+                                    ✓ All done! Well done.
+                                </div>
+                            {% else %}
+                                <form method="post" action="{% url 'reminders:complete' routine.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary-accessible btn-accessible w-100 fs-4 py-3">
+                                        <span>✓</span> Mark Activity as Done
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <p class="fs-5 text-muted mb-0">{% trans "No special routine activities scheduled for today." %}</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- SECTION 3: APPOINTMENTS & VISITS -->
+<section class="mb-4" aria-labelledby="appointments-heading">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <span class="fs-2">🩺</span>
+        <h2 id="appointments-heading" class="h3 fw-bold text-dark mb-0">{% trans "Appointments & Doctor Visits" %}</h2>
+    </div>
+
+    {% if appointments or future_appointments %}
+        <div class="row g-4">
+            {% for appt in appointments %}
+                <div class="col-md-6">
+                    <div class="card card-accessible p-4 h-100 border-info">
+                        <span class="badge bg-info text-dark fs-5 px-3 py-2 mb-2 align-self-start">
+                            Today at {{ appt.reminder_datetime|time:"h:i A" }}
+                        </span>
+                        <h3 class="h4 fw-bold text-dark mb-2">{{ appt.title }}</h3>
+                        {% if appt.description %}
+                            <p class="fs-5 text-muted mb-0">{{ appt.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+
+            {% for appt in future_appointments %}
+                <div class="col-md-6">
+                    <div class="card card-accessible p-4 h-100 bg-light">
+                        <span class="badge bg-secondary fs-6 px-3 py-2 mb-2 align-self-start">
+                            Upcoming on {{ appt.reminder_datetime|date:"M d, Y" }} at {{ appt.reminder_datetime|time:"h:i A" }}
+                        </span>
+                        <h3 class="h5 fw-bold text-dark mb-1">{{ appt.title }}</h3>
+                        {% if appt.description %}
+                            <p class="text-muted mb-0 small">{{ appt.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <p class="fs-5 text-muted mb-0">{% trans "No doctor visits or appointments scheduled for today." %}</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}My Life Stories & Memories - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-sm btn-outline-success fw-bold mb-2">
+                    ← Back to My Daily Space
+                </a>
+            </nav>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                Cherished Life Stories 🌿
+            </h1>
+            <p class="fs-4 text-muted mb-0">Memories of festivals, family days, and life journeys.</p>
+        </div>
+        <div>
+            <a href="{% url 'memories:patient_people' %}" class="btn btn-primary-accessible btn-accessible">
+                <span>👥</span> People I Know
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if memories %}
+    <div class="row g-4">
+        {% for memory in memories %}
+            <div class="col-lg-6">
+                <div class="card card-accessible h-100 p-4 d-flex flex-column">
+                    <!-- Badges (Category & Festival) -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-success fs-6 px-3 py-2">
+                            {{ memory.get_category_display }}
+                        </span>
+                        {% if memory.festival_name %}
+                            <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+                                🌾 {{ memory.festival_name }}
+                            </span>
+                        {% endif %}
+                        {% if memory.event_date %}
+                            <span class="badge bg-light text-dark border fs-6 px-3 py-2">
+                                📅 {{ memory.event_date|date:"F Y" }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Archival Memory Picture -->
+                    {% if memory.photograph %}
+                        <img src="{{ memory.photograph.url }}" alt="{{ memory.title }}" class="rounded-4 border border-2 border-secondary mb-3 w-100 object-fit-cover shadow-sm" style="max-height: 320px;">
+                    {% endif %}
+
+                    <h2 class="h3 fw-bold text-dark mb-2">{{ memory.title }}</h2>
+                    <p class="fs-5 text-dark mb-3 flex-grow-1" style="white-space: pre-line;">{{ memory.description }}</p>
+
+                    <!-- Spoken Story or Folk Song Audio Player -->
+                    {% if memory.voice_recording %}
+                        <div class="mt-auto pt-3 border-top">
+                            <span class="fw-bold text-success d-block mb-1 fs-6">
+                                🎵 Spoken Memory & Song:
+                            </span>
+                            <audio controls class="w-100" style="min-height: 44px;">
+                                <source src="{{ memory.voice_recording.url }}">
+                                Your browser does not support audio playback.
+                            </audio>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card card-accessible p-5 text-center bg-light">
+        <span class="display-3 mb-2">📖</span>
+        <h2 class="h3 fw-bold">Life Stories Being Written</h2>
+        <p class="text-muted fs-4 mb-0">Your caregiver will add photographs of Bihu festivals, tea garden memories, and family milestones here.</p>
+    </div>
+{% endif %}
+{% endblock %}

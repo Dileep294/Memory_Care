@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Brain Games & Activities - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-sm btn-outline-success fw-bold mb-2">
+                    ← Back to My Daily Space
+                </a>
+            </nav>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                Cognitive Games & Memory Fun 🧩
+            </h1>
+            <p class="fs-4 text-muted mb-0">Enjoyable, stress-free brain exercises inspired by North East India.</p>
+        </div>
+        <div>
+            <span class="badge bg-success-subtle text-success fs-5 p-3 border border-success">
+                Gentle Practice
+            </span>
+        </div>
+    </div>
+</div>
+
+{% if games %}
+    <div class="row g-4">
+        {% for game in games %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-accessible h-100 p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <span class="badge bg-success fs-6 px-3 py-2">
+                            {{ game.get_category_display }}
+                        </span>
+                        {% if game.difficulty_level == 'EASY' %}
+                            <span class="badge bg-success-subtle text-success border border-success fs-6">Gentle</span>
+                        {% elif game.difficulty_level == 'MEDIUM' %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning fs-6">Moderate</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger fs-6">Challenging</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="display-3 mb-2 text-center">
+                        {% if game.category == 'MEMORY' %}🧩{% elif game.category == 'RECALL' %}🪞{% elif game.category == 'PATTERN' %}🎨{% elif game.category == 'ORIENTATION' %}🌅{% else %}🌿{% endif %}
+                    </div>
+
+                    <h2 class="h3 fw-bold text-dark text-center mb-2">{{ game.title }}</h2>
+                    <p class="fs-5 text-muted mb-4 flex-grow-1 text-center">{{ game.description }}</p>
+
+                    <div class="d-grid gap-2 mt-auto">
+                        <a href="{% url 'games:play' game.slug %}" class="btn btn-primary-accessible btn-accessible fs-4 py-3">
+                            <span>▶️</span> Play Now
+                        </a>
+                        <a href="{% url 'games:instructions' game.slug %}" class="btn btn-outline-secondary btn-accessible fs-5 py-2">
+                            <span>ℹ️</span> Instructions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card card-accessible p-5 text-center bg-light">
+        <span class="display-3 mb-2">🧩</span>
+        <h2 class="h3 fw-bold">New Games Coming Soon</h2>
+        <p class="text-muted fs-4 mb-0">Our cognitive gaming activities are being prepared. Check back shortly!</p>
+    </div>
+{% endif %}
+{% endblock %}

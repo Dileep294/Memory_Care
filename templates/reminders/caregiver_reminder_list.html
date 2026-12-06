@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Reminders & Schedules - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Reminders</li>
+            </ol>
+        </nav>
+        <h1 class="h2 fw-bold text-dark mb-0">Reminders & Schedules</h1>
+    </div>
+    <div>
+        <a href="{% url 'reminders:create' %}" class="btn btn-primary-accessible btn-accessible">
+            <span>➕</span> Schedule New Reminder
+        </a>
+    </div>
+</div>
+
+<!-- Metrics Bar -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center bg-light">
+            <span class="fs-4 fw-bold text-dark">{{ total_count }}</span>
+            <span class="text-muted small d-block">Total Scheduled</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center border-success bg-success-subtle">
+            <span class="fs-4 fw-bold text-success">{{ done_count }}</span>
+            <span class="text-success small d-block">Completed</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center border-warning bg-warning-subtle">
+            <span class="fs-4 fw-bold text-warning-emphasis">{{ pending_count }}</span>
+            <span class="text-warning-emphasis small d-block">Pending</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center border-danger bg-danger-subtle">
+            <span class="fs-4 fw-bold text-danger">{{ missed_count }}</span>
+            <span class="text-danger small d-block">Missed / Past Due</span>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="card card-accessible p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <select name="patient" class="form-select accessible-input">
+                <option value="">All Managed Patients</option>
+                {% for p in patients %}
+                    <option value="{{ p.id }}" {% if selected_patient == p.id|stringformat:"s" %}selected{% endif %}>{{ p.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select accessible-input">
+                <option value="">All Categories</option>
+                <option value="MEDICATION" {% if selected_category == 'MEDICATION' %}selected{% endif %}>💊 Medication</option>
+                <option value="APPOINTMENT" {% if selected_category == 'APPOINTMENT' %}selected{% endif %}>🩺 Appointment</option>
+                <option value="ROUTINE" {% if selected_category == 'ROUTINE' %}selected{% endif %}>🌿 Daily Routine</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select accessible-input">
+                <option value="">All Statuses</option>
+                <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>⏳ Pending</option>
+                <option value="DONE" {% if selected_status == 'DONE' %}selected{% endif %}>✅ Done</option>
+                <option value="MISSED" {% if selected_status == 'MISSED' %}selected{% endif %}>⚠️ Missed</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-secondary-accessible flex-grow-1">Filter</button>
+            <a href="{% url 'reminders:caregiver_list' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Reminders Table / List -->
+{% if reminders %}
+    <div class="card card-accessible p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Category</th>
+                        <th>Title & Details</th>
+                        <th>Patient</th>
+                        <th>Scheduled Time</th>
+                        <th>Repeat</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reminders %}
+                        <tr>
+                            <td>
+                                {% if r.category == 'MEDICATION' %}
+                                    <span class="badge bg-danger-subtle text-danger fs-6 border border-danger">💊 Medicine</span>
+                                {% elif r.category == 'APPOINTMENT' %}
+                                    <span class="badge bg-info-subtle text-info-emphasis fs-6 border border-info">🩺 Visit</span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success fs-6 border border-success">🌿 Routine</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong class="fs-6 text-dark d-block">{{ r.title }}</strong>
+                                {% if r.description %}
+                                    <small class="text-muted">{{ r.description|truncatechars:60 }}</small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="fw-bold">{{ r.patient.full_name }}</span>
+                            </td>
+                            <td>
+                                <div>{{ r.reminder_datetime|date:"M d, Y" }}</div>
+                                <small class="text-muted fw-bold">{{ r.reminder_datetime|time:"h:i A" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">{{ r.get_repeat_pattern_display }}</span>
+                            </td>
+                            <td>
+                                {% if r.status == 'DONE' %}
+                                    <span class="badge bg-success">Done</span>
+                                    {% if r.completed_at %}
+                                        <div class="small text-muted">{{ r.completed_at|date:"h:i A" }}</div>
+                                    {% endif %}
+                                {% elif r.status == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Missed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    {% if r.status != 'DONE' %}
+                                        <form method="post" action="{% url 'reminders:complete' r.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Done">✓</button>
+                                        </form>
+                                    {% endif %}
+                                    <a href="{% url 'reminders:edit' r.id %}" class="btn btn-sm btn-outline-secondary" title="Edit">✏️</a>
+                                    <a href="{% url 'reminders:delete' r.id %}" class="btn btn-sm btn-outline-danger" title="Delete">🗑️</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card card-accessible p-5 text-center">
+        <span class="display-3 mb-2">⏰</span>
+        <h3 class="h4 fw-bold">No Reminders Found</h3>
+        <p class="text-muted fs-5 mb-4">No reminders match your criteria or none have been scheduled yet.</p>
+        <div>
+            <a href="{% url 'reminders:create' %}" class="btn btn-primary-accessible btn-accessible">
+                <span>➕</span> Schedule First Reminder
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

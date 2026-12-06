@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}All Linked Patients - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 fw-bold text-dark mb-1">Managed Patients</h1>
+        <p class="text-muted fs-5 mb-0">All patients linked to your caregiver account</p>
+    </div>
+    <div>
+        <a href="{% url 'patients:create' %}" class="btn btn-primary-accessible btn-accessible">
+            <span>➕</span> Enroll New Patient
+        </a>
+    </div>
+</div>
+
+{% if patients %}
+    <div class="row g-4">
+        {% for patient in patients %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-accessible h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        {% if patient.profile_photo %}
+                            <img src="{{ patient.profile_photo.url }}" alt="{{ patient.full_name }}" class="rounded-circle border border-3 border-success object-fit-cover" width="75" height="75">
+                        {% else %}
+                            <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 75px; height: 75px;">
+                                {{ patient.full_name|slice:":1"|upper }}
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h2 class="h5 fw-bold text-dark mb-1">{{ patient.full_name }}</h2>
+                            <p class="text-muted small mb-1">Username: <code>{{ patient.user.username }}</code></p>
+                            {% if patient.dementia_stage == 'EARLY' %}
+                                <span class="badge bg-success-subtle text-success border border-success">Early Stage (Mild)</span>
+                            {% elif patient.dementia_stage == 'MIDDLE' %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Middle Stage (Moderate)</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger">Advanced Stage (Severe)</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-3">
+                        <p class="mb-1"><strong>Age:</strong> {{ patient.age }} years</p>
+                        <p class="mb-1"><strong>Language:</strong> {{ patient.preferred_language }}</p>
+                        <p class="mb-1"><strong>Emergency:</strong> {{ patient.emergency_contact_name }}</p>
+                        <p class="mb-0"><strong>Contact:</strong> {{ patient.emergency_contact_number }}</p>
+                    </div>
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <a href="{% url 'patients:detail' patient.id %}" class="btn btn-sm btn-outline-success fw-bold flex-grow-1 py-2">
+                            View Full Profile
+                        </a>
+                        <a href="{% url 'patients:edit' patient.id %}" class="btn btn-sm btn-outline-secondary fw-bold py-2">
+                            Edit
+                        </a>
+                        <a href="{% url 'patients:unlink' patient.id %}" class="btn btn-sm btn-outline-danger fw-bold py-2">
+                            Unlink
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card card-accessible p-5 text-center">
+        <span class="display-3 mb-3">👴👵</span>
+        <h3 class="h4 fw-bold">No Patients Found</h3>
+        <p class="text-muted fs-5 mb-4">You have not enrolled or linked any patients yet.</p>
+        <div>
+            <a href="{% url 'patients:create' %}" class="btn btn-primary-accessible btn-accessible">
+                <span>➕</span> Enroll a Patient Now
+            </a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

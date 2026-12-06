@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Unlink Patient - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-accessible p-4 p-md-5 my-4 border-danger border-2 text-center">
+            <span class="display-3 text-danger mb-3">⚠️</span>
+            <h1 class="h2 fw-bold text-dark mb-2">Unlink {{ patient.full_name }}?</h1>
+            <p class="fs-5 text-muted mb-4">
+                Are you sure you want to remove your caregiver connection to <strong>{{ patient.full_name }}</strong>?
+            </p>
+
+            <div class="alert alert-info alert-accessible text-start mb-4">
+                <h2 class="h5 fw-bold mb-1">🛡️ Patient Safety Guarantee:</h2>
+                <p class="mb-0 small">This action only disconnects your caregiver account from this patient. The patient's user account, memory albums, and game session histories will remain safely preserved.</p>
+            </div>
+
+            <form method="post" action="{% url 'patients:unlink' patient.id %}">
+                {% csrf_token %}
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <button type="submit" class="btn btn-danger btn-accessible px-4">
+                        Yes, Safely Unlink Patient
+                    </button>
+                    <a href="{% url 'patients:detail' patient.id %}" class="btn btn-outline-secondary btn-accessible px-4">
+                        Cancel & Keep Linked
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

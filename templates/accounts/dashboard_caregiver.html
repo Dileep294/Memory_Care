@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+
+{% block title %}Caregiver Portal - MemoryCare{% endblock %}
+
+{% block content %}
+<!-- Caregiver Welcome Banner -->
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4 bg-white shadow-sm border-2">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <span class="badge bg-success px-3 py-2 fs-6 mb-2">Caregiver Management Portal</span>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                Hello, {{ user.first_name|default:user.username }}
+            </h1>
+            <p class="fs-5 text-muted mb-0">Role: {{ user.relationship_to_patient|default:'Family Caregiver' }} • Date: <strong>{{ today|date:"l, F d, Y" }}</strong></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'patients:create' %}" class="btn btn-primary-accessible btn-accessible">
+                <span>➕</span> Enroll New Loved One
+            </a>
+            <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-success btn-accessible">
+                <span>📊</span> Full Analytics
+            </a>
+            <a href="{% url 'reminders:create' %}" class="btn btn-secondary-accessible btn-accessible">
+                <span>⏰</span> Schedule Reminder
+            </a>
+            <a href="{% url 'memories:caregiver_overview' %}" class="btn btn-accent-accessible btn-accessible">
+                <span>📸</span> Memory Albums
+            </a>
+            <a href="{% url 'patients:list' %}" class="btn btn-outline-secondary btn-accessible">
+                <span>📋</span> All Patients
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Active Clinical & Caregiver Alerts (if any) -->
+{% if active_alerts %}
+<div class="card card-accessible p-4 mb-4 border-warning shadow-sm bg-warning-subtle">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="fs-3">🔔</span>
+            <h2 class="h4 fw-bold text-dark mb-0">Active Caregiver Alerts ({{ active_alerts|length }})</h2>
+        </div>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-sm btn-outline-dark fw-bold">Manage in Analytics →</a>
+    </div>
+    <div class="row g-3">
+        {% for alert in active_alerts %}
+            <div class="col-md-6">
+                <div class="card p-3 h-100 bg-white border-{% if alert.severity == 'CRITICAL' %}danger{% else %}warning{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <span class="badge bg-{% if alert.severity == 'CRITICAL' %}danger{% else %}warning text-dark{% endif %}">
+                            {{ alert.get_alert_type_display }}
+                        </span>
+                        <small class="text-muted">{{ alert.created_at|timesince }} ago</small>
+                    </div>
+                    <h3 class="h6 fw-bold text-dark mb-1">{{ alert.title }}</h3>
+                    <p class="small text-muted mb-0">Patient: <strong>{{ alert.patient.full_name }}</strong></p>
+                    <p class="small text-dark mb-0 mt-1">{{ alert.description }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Live Activity Summary Pills -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center bg-white h-100">
+            <span class="fs-4">👥</span>
+            <h3 class="h3 fw-bold text-success mb-0">{{ patients.count }}</h3>
+            <p class="small text-muted mb-0">Linked Loved Ones</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center bg-white h-100">
+            <span class="fs-4">🎮</span>
+            <h3 class="h3 fw-bold text-primary mb-0">{{ total_games_today }}</h3>
+            <p class="small text-muted mb-0">Games Played Today</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center bg-white h-100">
+            <span class="fs-4">⏰</span>
+            <h3 class="h3 fw-bold text-warning-emphasis mb-0">{{ today_reminders.count }}</h3>
+            <p class="small text-muted mb-0">Today's Reminders</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card card-accessible p-3 text-center bg-white h-100">
+            <span class="fs-4">⚡</span>
+            <h3 class="h3 fw-bold text-info-emphasis mb-0">{{ recent_sessions.count }}</h3>
+            <p class="small text-muted mb-0">Recent Activities Logged</p>
+        </div>
+    </div>
+</div>
+
+<!-- My Linked Loved Ones Section -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 fw-bold text-dark mb-0">My Loved Ones Under Care</h2>
+        <a href="{% url 'patients:create' %}" class="btn btn-outline-success fw-bold">+ Add Patient</a>
+    </div>
+
+    {% if patients %}
+        <div class="row g-4">
+            {% for patient in patients %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-accessible h-100 p-3 d-flex flex-column">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% if patient.profile_photo %}
+                                <img src="{{ patient.profile_photo.url }}" alt="{{ patient.full_name }}" class="rounded-circle border border-3 border-success object-fit-cover" width="70" height="70">
+                            {% else %}
+                                <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 70px; height: 70px;">
+                                    {{ patient.full_name|slice:":1"|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h3 class="h5 fw-bold text-dark mb-1">{{ patient.full_name }}</h3>
+                                <p class="text-muted small mb-1">Age: <strong>{{ patient.age }}</strong> yrs • Lang: <strong>{{ patient.preferred_language }}</strong></p>
+                                {% if patient.dementia_stage == 'EARLY' %}
+                                    <span class="badge bg-success-subtle text-success border border-success">Early Stage (Mild)</span>
+                                {% elif patient.dementia_stage == 'MIDDLE' %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Middle Stage (Moderate)</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger border border-danger">Advanced Stage (Severe)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="bg-light p-2 rounded-3 mb-3 small">
+                            <p class="mb-1 text-muted"><strong>Emergency:</strong> {{ patient.emergency_contact_name }} ({{ patient.emergency_contact_number }})</p>
+                            {% if patient.interests_and_hobbies %}
+                                <p class="mb-0 text-muted text-truncate"><strong>Interests:</strong> {{ patient.interests_and_hobbies }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-auto d-flex flex-wrap gap-2">
+                            <a href="{% url 'patients:detail' patient.id %}" class="btn btn-sm btn-outline-success fw-bold flex-grow-1 py-2">
+                                Profile
+                            </a>
+                            <a href="{% url 'analytics:patient_dashboard' patient.id %}" class="btn btn-sm btn-outline-success fw-bold py-2">
+                                📊 Analytics
+                            </a>
+                            <a href="{% url 'memories:caregiver_overview_patient' patient.id %}" class="btn btn-sm btn-outline-info text-dark fw-bold py-2">
+                                Albums
+                            </a>
+                            <a href="{% url 'reminders:create' %}?patient_id={{ patient.id }}" class="btn btn-sm btn-outline-primary fw-bold py-2">
+                                + Reminder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-5 text-center">
+            <span class="display-3 mb-3">👴👵</span>
+            <h3 class="h4 fw-bold">No Patients Linked Yet</h3>
+            <p class="text-muted fs-5 mb-4">You haven't enrolled any loved ones under your care. Start by enrolling a patient to track cognitive games, memory albums, and medication schedules.</p>
+            <div>
+                <a href="{% url 'patients:create' %}" class="btn btn-primary-accessible btn-accessible">
+                    <span>➕</span> Enroll Your First Loved One
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<!-- REAL-TIME PATIENT ACTIVITY: RECENT COGNITIVE SESSIONS -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h3 fw-bold text-dark mb-0">⚡ Live Patient Activity & Recent Cognitive Sessions</h2>
+            <p class="text-muted small mb-0">Automatically updated in real-time as your loved ones complete cognitive games and activities.</p>
+        </div>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-outline-success btn-sm fw-bold">View Charts & Analytics →</a>
+    </div>
+
+    {% if recent_sessions %}
+        <div class="card card-accessible shadow-sm overflow-hidden border-2">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Patient</th>
+                            <th>Game Activity</th>
+                            <th>Score</th>
+                            <th>Mistakes</th>
+                            <th>Time Taken</th>
+                            <th>Difficulty</th>
+                            <th>Session Time</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in recent_sessions %}
+                            <tr>
+                                <td class="ps-4">
+                                    <strong>{{ session.patient.full_name }}</strong>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-primary">{{ session.game.title }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if session.score >= 90 %}success{% elif session.score >= 70 %}primary{% else %}warning text-dark{% endif %} fs-6 px-2 py-1">
+                                        {{ session.score }} / {{ session.max_score }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if session.mistakes_count == 0 %}
+                                        <span class="text-success fw-bold">0 ✨</span>
+                                    {% else %}
+                                        <span class="text-danger fw-semibold">{{ session.mistakes_count }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ session.time_taken_seconds }}s
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ session.get_difficulty_level_display }}
+                                    </span>
+                                </td>
+                                <td class="text-muted small">
+                                    {{ session.session_date|date:"M d, Y • h:i A" }}
+                                    <span class="d-block text-secondary">({{ session.session_date|timesince }} ago)</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'analytics:patient_dashboard' session.patient.id %}" class="btn btn-sm btn-outline-success">
+                                        Trends
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="card card-accessible p-4 text-center bg-light">
+            <span class="fs-2 mb-2">🎮</span>
+            <h4 class="h5 fw-bold text-dark mb-1">No Cognitive Game Sessions Recorded Yet</h4>
+            <p class="text-muted small mb-0">When your loved one logs in and plays any of the 5 cognitive minigames, their live scores, time taken, and mistake trends will instantly appear here.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- TODAY'S SCHEDULE & ROUTINE REMINDERS -->
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="h3 fw-bold text-dark mb-0">📅 Today's Schedule & Routine Status</h2>
+            <p class="text-muted small mb-0">Medications, appointments, and daily routines scheduled for today.</p>
+        </div>
+        <a href="{% url 'reminders:caregiver_list' %}" class="btn btn-outline-primary btn-sm fw-bold">All Reminders →</a>
+    </div>
+
+    {% if today_reminders %}
+        <div class="row g-3">
+            {% for rem in today_reminders %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card card-accessible p-3 h-100 border-{% if rem.status == 'DONE' %}success{% elif rem.status == 'MISSED' %}danger{% else %}warning{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="badge bg-{% if rem.status == 'DONE' %}success{% elif rem.status == 'MISSED' %}danger{% else %}warning text-dark{% endif %}">
+                                {{ rem.get_status_display }}
+                            </span>
+                            <span class="small fw-bold text-muted">{{ rem.reminder_datetime|date:"h:i A" }}</span>
+                        </div>
+                        <h4 class="h6 fw-bold text-dark mb-1">{{ rem.title }}</h4>
+                        <p class="small text-muted mb-2">Patient: <strong>{{ rem.patient.full_name }}</strong> • {{ rem.get_category_display }}</p>
+                        {% if rem.description %}
+                            <p class="small text-muted mb-0">{{ rem.description|truncatewords:15 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card card-accessible p-3 text-center bg-light">
+            <p class="text-muted small mb-0">No reminders scheduled for today yet. Use the Schedule Reminder button above to add one.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Caregiver Quick Toolkit -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card card-accessible p-4 h-100">
+            <h3 class="h5 fw-bold text-success mb-2">⏰ Routine & Medication</h3>
+            <p class="text-muted small">Manage schedules for morning tea, daily medications, and gentle walks.</p>
+            <a href="{% url 'reminders:caregiver_list' %}" class="btn btn-sm btn-outline-success mt-auto fw-bold py-2">
+                Manage Schedules & Reminders
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-accessible p-4 h-100">
+            <h3 class="h5 fw-bold text-success mb-2">📸 Life Story & Memories</h3>
+            <p class="text-muted small">Upload family pictures and North East folklore recordings for reminiscence therapy.</p>
+            <a href="{% url 'memories:caregiver_overview' %}" class="btn btn-sm btn-outline-success mt-auto fw-bold py-2">
+                Manage Memory Albums
+            </a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-accessible p-4 h-100">
+            <h3 class="h5 fw-bold text-success mb-2">📊 Cognitive Progress & Analytics</h3>
+            <p class="text-muted small">Explore interactive Chart.js graphs, mistake trends, and adaptive difficulty history.</p>
+            <a href="{% url 'analytics:dashboard' %}" class="btn btn-sm btn-outline-success mt-auto fw-bold py-2">
+                View Full Analytics & Charts
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

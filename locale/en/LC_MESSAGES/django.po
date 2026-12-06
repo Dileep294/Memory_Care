@@ -1,0 +1,35 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MemoryCare 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 15:50+0530\n"
+"PO-Revision-Date: 2026-11-21 15:50+0530\n"
+"Last-Translator: MemoryCare Team\n"
+"Language-Team: English <en@li.org>\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Navigation & Global Header
+msgid "Home"
+msgstr "Home"
+
+msgid "My Dashboard"
+msgstr "My Dashboard"
+
+msgid "Patient Enrollment"
+msgstr "Patient Enrollment"
+
+msgid "Caregiver Portal"
+msgstr "Caregiver Portal"
+
+msgid "Sign In"
+msgstr "Sign In"
+
+msgid "Sign Out"
+msgstr "Sign Out"
+
+msgid "Skip to main content"
+msgstr "Skip to main content"

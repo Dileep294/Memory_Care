@@ -1,0 +1,665 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - MemoryCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        min-height: 280px;
+        width: 100%;
+    }
+    .metric-card {
+        border-radius: 1rem;
+        transition: transform 0.15s ease-in-out;
+    }
+    .metric-card:hover {
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if not has_patients %}
+    <!-- Zero Linked Patients Empty State -->
+    <div class="card card-accessible p-5 text-center bg-light">
+        <span class="display-3 mb-3">👥</span>
+        <h1 class="h3 fw-bold text-dark mb-2">No Patients Under Your Care Yet</h1>
+        <p class="fs-5 text-muted mb-4">You have not linked any patients to your caregiver account. Once you enroll or link a loved one, their cognitive and adherence analytics will appear here.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'patients:create' %}" class="btn btn-primary-accessible btn-accessible fs-5 px-4">
+                ➕ Enroll New Loved One
+            </a>
+            <a href="{% url 'accounts:caregiver_dashboard' %}" class="btn btn-outline-secondary btn-accessible fs-5 px-4">
+                ← Back to Portal
+            </a>
+        </div>
+    </div>
+{% else %}
+    <!-- Header with Patient Selector & Quick Controls -->
+    <div class="card card-accessible p-3 p-md-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <a href="{% url 'accounts:caregiver_dashboard' %}" class="btn btn-outline-secondary btn-sm fw-bold mb-2">
+                        ← Back to Caregiver Portal
+                    </a>
+                </nav>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h1 class="h3 fw-bold text-dark mb-0">
+                        Cognitive & Adherence Analytics 📊
+                    </h1>
+                    <span class="badge bg-{{ summary.engagement_badge }}-subtle text-{{ summary.engagement_badge }} border border-{{ summary.engagement_badge }} fs-6 px-3 py-2">
+                        {{ summary.engagement_status }}
+                    </span>
+                </div>
+                <p class="text-muted fs-5 mb-0 mt-1">
+                    Caregiver: <strong>{{ user.first_name|default:user.username }}</strong> • Monitoring: <strong>{{ selected_patient.full_name }}</strong> (Age {{ selected_patient.age }})
+                </p>
+            </div>
+
+            <!-- Patient Selector Dropdown -->
+            <div class="d-flex align-items-center gap-2">
+                <label for="patientSelect" class="fw-bold text-muted small d-none d-sm-inline">Patient:</label>
+                <select id="patientSelect" class="form-select form-select-lg border-success fw-bold" style="min-width: 220px;" onchange="window.location.href=this.value;">
+                    {% for p in managed_patients %}
+                        <option value="{% url 'analytics:patient_dashboard' p.id %}?range={{ selected_range }}&view={{ selected_view }}"
+                                {% if p.id == selected_patient.id %}selected{% endif %}>
+                            👤 {{ p.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Filter Bar: Date Presets & Custom Range -->
+        <div class="row g-2 align-items-center pt-3 border-top">
+            <!-- Range Presets -->
+            <div class="col-12 col-md-auto d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold text-muted small">📅 Period:</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Date Range Presets">
+                    <a href="?range=7&view={{ selected_view }}"
+                       class="btn {% if selected_range == '7' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                       id="range-btn-7">
+                        Last 7 Days
+                    </a>
+                    <a href="?range=14&view={{ selected_view }}"
+                       class="btn {% if selected_range == '14' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                       id="range-btn-14">
+                        Last 14 Days
+                    </a>
+                    <a href="?range=30&view={{ selected_view }}"
+                       class="btn {% if selected_range == '30' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                       id="range-btn-30">
+                        Last 30 Days
+                    </a>
+                </div>
+            </div>
+
+            <!-- Custom Date Inputs -->
+            <div class="col-12 col-md-auto ms-md-auto d-flex align-items-center gap-2 flex-wrap">
+                <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
+                    <input type="hidden" name="view" value="{{ selected_view }}">
+                    <span class="small text-muted fw-bold">From:</span>
+                    <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm" style="width: 140px;">
+                    <span class="small text-muted fw-bold">To:</span>
+                    <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm" style="width: 140px;">
+                    <button type="submit" class="btn btn-sm btn-outline-success fw-bold">Apply</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Caregiver AI Alerts Section -->
+    <div class="card card-accessible p-3 p-md-4 mb-4 shadow-sm border-{% if active_alerts %}warning{% else %}success{% endif %}">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-3">{% if active_alerts %}🔔{% else %}✅{% endif %}</span>
+                <h2 class="h4 fw-bold text-dark mb-0">Caregiver Attention & Clinical Alerts</h2>
+                {% if active_alerts %}
+                    <span class="badge bg-danger rounded-pill px-3 py-1 fs-6">{{ active_alerts.count }} Active</span>
+                {% endif %}
+            </div>
+            <a href="{% url 'ai_engine:patient_insights' selected_patient.id %}" class="btn btn-sm btn-outline-secondary fw-bold">
+                🧠 Adaptive AI Insights
+            </a>
+        </div>
+
+        {% if active_alerts %}
+            <div class="d-grid gap-3 mb-3">
+                {% for alert in active_alerts %}
+                    <div class="p-3 rounded-3 border border-{% if alert.severity == 'CRITICAL' %}danger border-2 bg-danger-subtle{% elif alert.severity == 'WARNING' %}warning border-2 bg-warning-subtle{% else %}info bg-light{% endif %}" id="alert-card-{{ alert.id }}">
+                        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                    <span class="badge bg-{% if alert.severity == 'CRITICAL' %}danger{% elif alert.severity == 'WARNING' %}warning text-dark{% else %}info text-dark{% endif %} px-2 py-1">
+                                        {{ alert.get_severity_display }}
+                                    </span>
+                                    <span class="badge bg-light text-dark border">{{ alert.get_alert_type_display }}</span>
+                                    {% if not alert.is_read %}
+                                        <span class="badge bg-primary px-2 py-1" id="unread-badge-{{ alert.id }}">New</span>
+                                    {% endif %}
+                                    <span class="text-muted small">• {{ alert.created_at|timesince }} ago</span>
+                                </div>
+                                <h3 class="h5 fw-bold text-dark mb-1">{{ alert.title }}</h3>
+                                <p class="mb-0 text-dark fs-6">{{ alert.description }}</p>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                {% if not alert.is_read %}
+                                    <button type="button" class="btn btn-sm btn-outline-secondary btn-mark-read" data-alert-id="{{ alert.id }}">
+                                        Mark as Read
+                                    </button>
+                                {% endif %}
+                                <button type="button" class="btn btn-sm btn-success btn-resolve-alert" data-alert-id="{{ alert.id }}">
+                                    ✓ Resolve
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-3 bg-success-subtle border border-success rounded-3 text-success d-flex align-items-center gap-2 mb-0">
+                <span class="fs-4">🌿</span>
+                <span><strong>All signals stable:</strong> No active alerts for {{ selected_patient.full_name }}. Medication schedules and cognitive participation are consistent.</span>
+            </div>
+        {% endif %}
+        <p class="text-muted small mb-0 mt-2">
+            🛡️ <em>Safety Notice: Alerts are informational prompts for caregiving support and are never medical diagnoses or emergency assessments.</em>
+        </p>
+    </div>
+
+    <!-- Top Key Metrics Cards -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Games Played -->
+        <div class="col-6 col-lg-3">
+            <div class="card card-accessible metric-card p-3 p-md-4 h-100 bg-white border-primary shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fs-4">🧩</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary">Sessions</span>
+                </div>
+                <h2 class="display-6 fw-bold text-dark mb-0" id="metric-games-played">{{ summary.total_games_played }}</h2>
+                <p class="text-muted small mb-0 mt-1">Total Games Played</p>
+            </div>
+        </div>
+
+        <!-- 2. Average Scores (Daily / Weekly) -->
+        <div class="col-6 col-lg-3">
+            <div class="card card-accessible metric-card p-3 p-md-4 h-100 bg-white border-success shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fs-4">🌟</span>
+                    <span class="badge bg-success-subtle text-success border border-success">Performance</span>
+                </div>
+                <h2 class="display-6 fw-bold text-success mb-0" id="metric-avg-score">{{ summary.daily_average_score }}%</h2>
+                <p class="text-muted small mb-0 mt-1">Daily Avg (Weekly: <strong>{{ summary.weekly_average_score }}%</strong>)</p>
+            </div>
+        </div>
+
+        <!-- 3. Time Spent Playing -->
+        <div class="col-6 col-lg-3">
+            <div class="card card-accessible metric-card p-3 p-md-4 h-100 bg-white border-info shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fs-4">⏱️</span>
+                    <span class="badge bg-info-subtle text-info-emphasis border border-info">Engagement</span>
+                </div>
+                <h2 class="display-6 fw-bold text-dark mb-0" id="metric-time-spent">{{ summary.formatted_time }}</h2>
+                <p class="text-muted small mb-0 mt-1">Total Time Active ({{ summary.total_time_spent_seconds }}s)</p>
+            </div>
+        </div>
+
+        <!-- 4. Medication & Reminder Adherence -->
+        <div class="col-6 col-lg-3">
+            <div class="card card-accessible metric-card p-3 p-md-4 h-100 bg-white border-warning shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fs-4">💊</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning">Clinical</span>
+                </div>
+                <h2 class="display-6 fw-bold text-dark mb-0" id="metric-med-adherence">{{ summary.med_adherence_percentage }}%</h2>
+                <p class="text-muted small mb-0 mt-1">Medication Adherence ({{ summary.med_completed }}/{{ summary.med_completed|add:summary.med_missed }})</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Charts Section -->
+    <div class="row g-4 mb-4">
+        <!-- Chart 1: Daily & Weekly Score Trajectory -->
+        <div class="col-lg-8">
+            <div class="card card-accessible p-3 p-md-4 h-100 shadow-sm">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h4 fw-bold text-dark mb-1">Score Trajectory & Accuracy Trend</h2>
+                        <p class="text-muted small mb-0">Tracks cognitive score retention across daily sessions and weekly milestones.</p>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Toggle Chart Aggregation">
+                        <button type="button" class="btn btn-outline-success active" id="btn-view-daily">Daily View</button>
+                        <button type="button" class="btn btn-outline-success" id="btn-view-weekly">Weekly View</button>
+                    </div>
+                </div>
+                <div class="chart-container" style="min-height: 320px;">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Reminder Completion & Missed Tasks -->
+        <div class="col-lg-4">
+            <div class="card card-accessible p-3 p-md-4 h-100 shadow-sm">
+                <h2 class="h4 fw-bold text-dark mb-1">Reminder Adherence</h2>
+                <p class="text-muted small mb-3">Completed vs. missed clinical reminders.</p>
+                <div class="chart-container" style="min-height: 250px;">
+                    <canvas id="reminderChart"></canvas>
+                </div>
+                <div class="d-flex justify-content-around text-center pt-3 border-top mt-auto">
+                    <div>
+                        <span class="d-block small text-muted">Completed</span>
+                        <span class="fs-5 fw-bold text-success">{{ summary.total_reminders_completed }}</span>
+                    </div>
+                    <div class="border-start"></div>
+                    <div>
+                        <span class="d-block small text-muted">Missed</span>
+                        <span class="fs-5 fw-bold text-danger">{{ summary.total_reminders_missed }}</span>
+                    </div>
+                    <div class="border-start"></div>
+                    <div>
+                        <span class="d-block small text-muted">Adherence</span>
+                        <span class="fs-5 fw-bold text-primary">{{ summary.overall_reminder_adherence }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 3: Games Played Activity -->
+        <div class="col-md-6">
+            <div class="card card-accessible p-3 p-md-4 h-100 shadow-sm">
+                <h2 class="h4 fw-bold text-dark mb-1">Daily Games Played</h2>
+                <p class="text-muted small mb-3">Number of cognitive exercises completed per day.</p>
+                <div class="chart-container" style="min-height: 250px;">
+                    <canvas id="gamesPlayedChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 4: Time Spent Playing -->
+        <div class="col-md-6">
+            <div class="card card-accessible p-3 p-md-4 h-100 shadow-sm">
+                <h2 class="h4 fw-bold text-dark mb-1">Time Spent in Cognitive Play (Minutes)</h2>
+                <p class="text-muted small mb-3">Duration of focused interaction per day.</p>
+                <div class="chart-container" style="min-height: 250px;">
+                    <canvas id="timeTakenChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Missed Reminders Action Box -->
+    <div class="card card-accessible p-3 p-md-4 mb-4 shadow-sm border-{% if summary.missed_reminders_list %}warning{% else %}success{% endif %}">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="fs-3">{% if summary.missed_reminders_list %}⚠️{% else %}✅{% endif %}</span>
+                <h2 class="h4 fw-bold text-dark mb-0">Clinical Follow-up & Reminder Status</h2>
+            </div>
+            <a href="{% url 'reminders:create' %}" class="btn btn-sm btn-outline-success fw-bold">+ Add Reminder</a>
+        </div>
+
+        {% if summary.missed_reminders_list %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reminder Title</th>
+                            <th>Category</th>
+                            <th>Scheduled Date & Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rem in summary.missed_reminders_list %}
+                            <tr>
+                                <td class="fw-bold">{{ rem.title }}</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-dark border">
+                                        {{ rem.get_category_display }}
+                                    </span>
+                                </td>
+                                <td>{{ rem.reminder_datetime|date:"M d, Y • h:i A" }}</td>
+                                <td>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger">
+                                        Missed
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-3 bg-success-subtle border border-success rounded-3 text-success">
+                <span>🌟 <strong>All clear!</strong> No missed reminders were recorded during this period. Your loved one is maintaining great clinical adherence.</span>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Game-Wise Cognitive Breakdown Table -->
+    <div class="card card-accessible p-3 p-md-4 mb-4 shadow-sm">
+        <h2 class="h4 fw-bold text-dark mb-1">Game-Wise Cognitive Performance Breakdown</h2>
+        <p class="text-muted small mb-3">Analysis of individual activities, score consistency, and durations.</p>
+
+        {% if summary.game_performance %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Activity</th>
+                            <th>Category</th>
+                            <th class="text-center">Sessions Played</th>
+                            <th class="text-center">Average Score</th>
+                            <th class="text-center">Avg Time / Session</th>
+                            <th class="text-center">Total Mistakes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for gp in summary.game_performance %}
+                            <tr>
+                                <td class="fw-bold">
+                                    <span class="me-2">🧩</span>{{ gp.title }}
+                                </td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success border border-success">
+                                        {{ gp.category }}
+                                    </span>
+                                </td>
+                                <td class="text-center fw-bold">{{ gp.sessions_count }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-{% if gp.average_score >= 80 %}success{% elif gp.average_score >= 60 %}warning{% else %}danger{% endif %}-subtle text-dark fs-6 px-3 py-1">
+                                        {{ gp.average_score }}%
+                                    </span>
+                                </td>
+                                <td class="text-center text-muted">{{ gp.average_time_seconds }}s</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">{{ gp.total_mistakes }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center bg-light rounded-3 text-muted">
+                <span>🌿 No cognitive gaming sessions have been recorded in this time range yet. Encourage your loved one to practice one of the gentle exercises!</span>
+            </div>
+        {% endif %}
+    <!-- Personalized AI Game Recommendations Section -->
+    <div class="card card-accessible p-3 p-md-4 mb-4 shadow-sm">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+                <h2 class="h4 fw-bold text-dark mb-1">Personalized Cognitive Activity Recommendations 🎯</h2>
+                <p class="text-muted small mb-0">Rule-based recommendations matching {{ selected_patient.full_name }}'s interests, preferred language, and calibrated difficulty.</p>
+            </div>
+            <a href="{% url 'games:list' %}" class="btn btn-outline-success btn-sm fw-bold">
+                View All Games ➔
+            </a>
+        </div>
+
+        {% if game_recommendations %}
+            <div class="row g-3">
+                {% for rec in game_recommendations %}
+                    <div class="col-md-4">
+                        <div class="card card-accessible h-100 p-3 bg-light border-success d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-success-subtle text-success border border-success">
+                                    {{ rec.game.get_category_display }}
+                                </span>
+                                <span class="badge bg-primary text-white">
+                                    {{ rec.match_score }}% Match
+                                </span>
+                            </div>
+
+                            <h3 class="h5 fw-bold text-dark mb-2">{{ rec.game.title }}</h3>
+                            <p class="small text-muted mb-3 flex-grow-1">{{ rec.game.description|truncatewords:15 }}</p>
+
+                            <div class="mb-3">
+                                <span class="d-block small fw-bold text-muted mb-1">Why Recommended:</span>
+                                <ul class="list-unstyled small mb-0">
+                                    {% for r in rec.reasons %}
+                                        <li class="text-secondary mb-1">
+                                            <span>✓</span> {{ r }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <div class="mt-auto d-grid">
+                                <a href="{% url 'games:play' rec.game.slug %}" class="btn btn-primary-accessible btn-accessible fs-6 py-2">
+                                    <span>▶️</span> Start Activity ({{ rec.recommended_difficulty }})
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="p-3 text-center bg-light rounded-3 text-muted">
+                <span>Recommendations will be compiled as more activities are played.</span>
+            </div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+{% if has_patients %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chartData = {{ chart_data_json|safe }};
+
+        // Theme Palette Tokens (Deep Teal, Sage, Warm Accent)
+        const primaryTeal = '#1E4D40';
+        const sageLight = '#52796F';
+        const amberAccent = '#C77D36';
+        const successGreen = '#198754';
+        const dangerRed = '#DC3545';
+        const softGrid = 'rgba(0, 0, 0, 0.06)';
+
+        // -------------------------------------------------------------
+        // Chart 1: Score Trajectory (Toggleable Daily / Weekly)
+        // -------------------------------------------------------------
+        const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+        const scoreChart = new Chart(scoreCtx, {
+            type: 'line',
+            data: {
+                labels: chartData.daily_labels,
+                datasets: [{
+                    label: 'Daily Average Score (%)',
+                    data: chartData.daily_scores,
+                    borderColor: primaryTeal,
+                    backgroundColor: 'rgba(30, 77, 64, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: primaryTeal,
+                    pointRadius: 5,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        grid: { color: softGrid },
+                        ticks: { callback: function(val) { return val + '%'; } }
+                    },
+                    x: { grid: { display: false } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // Daily / Weekly Toggle
+        const btnDaily = document.getElementById('btn-view-daily');
+        const btnWeekly = document.getElementById('btn-view-weekly');
+
+        btnDaily.addEventListener('click', function () {
+            btnDaily.classList.add('active');
+            btnWeekly.classList.remove('active');
+            scoreChart.data.labels = chartData.daily_labels;
+            scoreChart.data.datasets[0].label = 'Daily Average Score (%)';
+            scoreChart.data.datasets[0].data = chartData.daily_scores;
+            scoreChart.update();
+        });
+
+        btnWeekly.addEventListener('click', function () {
+            btnWeekly.classList.add('active');
+            btnDaily.classList.remove('active');
+            scoreChart.data.labels = chartData.weekly_labels;
+            scoreChart.data.datasets[0].label = 'Weekly Average Score (%)';
+            scoreChart.data.datasets[0].data = chartData.weekly_scores;
+            scoreChart.update();
+        });
+
+        // -------------------------------------------------------------
+        // Chart 2: Reminder Adherence (Stacked Bar)
+        // -------------------------------------------------------------
+        const remCtx = document.getElementById('reminderChart').getContext('2d');
+        new Chart(remCtx, {
+            type: 'bar',
+            data: {
+                labels: chartData.daily_labels,
+                datasets: [
+                    {
+                        label: 'Done',
+                        data: chartData.reminders_completed,
+                        backgroundColor: successGreen,
+                        stack: 'reminders',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Missed',
+                        data: chartData.reminders_missed,
+                        backgroundColor: dangerRed,
+                        stack: 'reminders',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: softGrid }, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } }
+                },
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        // -------------------------------------------------------------
+        // Chart 3: Games Played (Bar Chart)
+        // -------------------------------------------------------------
+        const gamesCtx = document.getElementById('gamesPlayedChart').getContext('2d');
+        new Chart(gamesCtx, {
+            type: 'bar',
+            data: {
+                labels: chartData.daily_labels,
+                datasets: [{
+                    label: 'Games Played',
+                    data: chartData.games_played,
+                    backgroundColor: sageLight,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: softGrid }, ticks: { stepSize: 1 } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // -------------------------------------------------------------
+        // Chart 4: Time Taken in Minutes (Area Line)
+        // -------------------------------------------------------------
+        const timeCtx = document.getElementById('timeTakenChart').getContext('2d');
+        new Chart(timeCtx, {
+            type: 'line',
+            data: {
+                labels: chartData.daily_labels,
+                datasets: [{
+                    label: 'Time (Minutes)',
+                    data: chartData.time_taken_minutes,
+                    borderColor: amberAccent,
+                    backgroundColor: 'rgba(199, 125, 54, 0.15)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: amberAccent
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: softGrid } },
+                    x: { grid: { display: false }, ticks: { maxTicksLimit: 7 } }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        // -------------------------------------------------------------
+        // Alert Actions: Mark Read & Resolve
+        // -------------------------------------------------------------
+        const CSRF_TOKEN = "{{ csrf_token }}";
+
+        document.querySelectorAll('.btn-mark-read').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const alertId = this.getAttribute('data-alert-id');
+                fetch('/ai/alerts/' + alertId + '/read/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': CSRF_TOKEN }
+                }).then(function (res) { return res.json(); }).then(function (data) {
+                    if (data.status === 'success') {
+                        btn.classList.add('d-none');
+                        const unreadBadge = document.getElementById('unread-badge-' + alertId);
+                        if (unreadBadge) unreadBadge.classList.add('d-none');
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.btn-resolve-alert').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const alertId = this.getAttribute('data-alert-id');
+                fetch('/ai/alerts/' + alertId + '/resolve/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': CSRF_TOKEN }
+                }).then(function (res) { return res.json(); }).then(function (data) {
+                    if (data.status === 'success') {
+                        const card = document.getElementById('alert-card-' + alertId);
+                        if (card) {
+                            card.classList.add('fade');
+                            setTimeout(function () { card.remove(); }, 300);
+                        }
+                    }
+                });
+            });
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

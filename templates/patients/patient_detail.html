@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ patient.full_name }} - Patient Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1">
+                <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'patients:list' %}" class="text-success fw-bold">Patients</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ patient.full_name }}</li>
+            </ol>
+        </nav>
+        <h1 class="h2 fw-bold text-dark mb-0">Patient Profile</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'patients:edit' patient.id %}" class="btn btn-outline-secondary fw-bold px-3 py-2">
+            ✏️ Edit Profile
+        </a>
+        <a href="{% url 'patients:unlink' patient.id %}" class="btn btn-outline-danger fw-bold px-3 py-2">
+            🔗 Unlink Patient
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Main Profile Card -->
+    <div class="col-lg-4">
+        <div class="card card-accessible p-4 text-center">
+            {% if patient.profile_photo %}
+                <img src="{{ patient.profile_photo.url }}" alt="{{ patient.full_name }}" class="rounded-circle border border-4 border-success mx-auto mb-3 object-fit-cover shadow-sm" width="140" height="140">
+            {% else %}
+                <div class="rounded-circle bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-1 mx-auto mb-3" style="width: 140px; height: 140px;">
+                    {{ patient.full_name|slice:":1"|upper }}
+                </div>
+            {% endif %}
+
+            <h2 class="h3 fw-bold text-dark mb-1">{{ patient.full_name }}</h2>
+            <p class="text-muted mb-2">Username: <code>{{ patient.user.username }}</code></p>
+
+            <div class="mb-3">
+                {% if patient.dementia_stage == 'EARLY' %}
+                    <span class="badge bg-success-subtle text-success fs-6 border border-success px-3 py-2">Early Stage (Mild)</span>
+                {% elif patient.dementia_stage == 'MIDDLE' %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis fs-6 border border-warning px-3 py-2">Middle Stage (Moderate)</span>
+                {% else %}
+                    <span class="badge bg-danger-subtle text-danger fs-6 border border-danger px-3 py-2">Advanced Stage (Severe)</span>
+                {% endif %}
+            </div>
+
+            <hr>
+
+            <div class="text-start">
+                <p class="mb-2"><strong>🎂 Age:</strong> {{ patient.age }} years</p>
+                <p class="mb-2"><strong>🗣️ Preferred Language:</strong> {{ patient.preferred_language }}</p>
+                <p class="mb-2"><strong>📍 Address:</strong> {{ patient.address|default:'Not provided' }}</p>
+                <p class="mb-0"><strong>📅 Enrolled On:</strong> {{ patient.created_at|date:"M d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Personal & Clinical Details -->
+    <div class="col-lg-8">
+        <!-- Emergency Contacts Card -->
+        <div class="card card-accessible p-4 mb-4 border-danger border-2">
+            <h3 class="h4 fw-bold text-danger mb-3">🚨 Emergency Contacts & Safety</h3>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <p class="text-muted mb-1">Primary Emergency Contact</p>
+                    <p class="fs-5 fw-bold text-dark mb-0">{{ patient.emergency_contact_name }}</p>
+                </div>
+                <div class="col-sm-6">
+                    <p class="text-muted mb-1">Emergency Phone Number</p>
+                    <p class="fs-5 fw-bold text-dark mb-0">
+                        <a href="tel:{{ patient.emergency_contact_number }}" class="text-decoration-none text-danger">
+                            📞 {{ patient.emergency_contact_number }}
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hobbies & Familiar Reminiscence -->
+        <div class="card card-accessible p-4 mb-4">
+            <h3 class="h4 fw-bold text-success mb-3">🌿 Familiar Memories, Hobbies & Interests</h3>
+            {% if patient.interests_and_hobbies %}
+                <p class="fs-5 text-dark mb-0" style="white-space: pre-line;">{{ patient.interests_and_hobbies }}</p>
+            {% else %}
+                <p class="text-muted mb-0">No personal interests noted yet. Add memories, songs, or childhood details to assist reminiscence therapy.</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Cognitive Game Activity -->
+        <div class="card card-accessible p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h4 fw-bold text-success mb-0">⚡ Recent Cognitive Activity</h3>
+                <a href="{% url 'analytics:patient_dashboard' patient.id %}" class="btn btn-sm btn-outline-success fw-bold">Full Analytics →</a>
+            </div>
+            {% if recent_sessions %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Game Activity</th>
+                                <th>Score</th>
+                                <th>Mistakes</th>
+                                <th>Duration</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for session in recent_sessions %}
+                                <tr>
+                                    <td class="fw-semibold text-primary">{{ session.game.title }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if session.score >= 90 %}success{% elif session.score >= 70 %}primary{% else %}warning text-dark{% endif %}">
+                                            {{ session.score }} / {{ session.max_score }}
+                                        </span>
+                                    </td>
+                                    <td>{{ session.mistakes_count }}</td>
+                                    <td>{{ session.time_taken_seconds }}s</td>
+                                    <td class="small text-muted">{{ session.session_date|date:"M d, Y • h:i A" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">No game sessions logged yet for this patient. When {{ patient.full_name }} completes an exercise, scores and activity logs will appear here.</p>
+            {% endif %}
+        </div>
+
+        <!-- Linked Caregivers Network -->
+        <div class="card card-accessible p-4">
+            <h3 class="h4 fw-bold text-dark mb-3">🤝 Authorized Caregivers Network</h3>
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Caregiver Name</th>
+                            <th>Relationship</th>
+                            <th>Status</th>
+                            <th>Linked Since</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rel in relationships %}
+                            <tr>
+                                <td class="fw-bold">{{ rel.caregiver.get_full_name|default:rel.caregiver.username }}</td>
+                                <td>{{ rel.relationship_type }}</td>
+                                <td>
+                                    {% if rel.is_primary %}
+                                        <span class="badge bg-success">Primary Caregiver</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Secondary</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ rel.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

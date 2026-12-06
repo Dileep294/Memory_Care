@@ -1,0 +1,354 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<!-- Top Header & Navigation -->
+<div class="card card-accessible p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <div>
+            <a href="{% url 'games:list' %}" class="btn btn-outline-secondary btn-sm fw-bold mb-1">
+                ← Exit to Games
+            </a>
+            <h1 class="h3 fw-bold text-dark mb-0">Daily Orientation & Time Awareness 🌅</h1>
+        </div>
+
+        <!-- Telemetry HUD -->
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">🧭 Question</span>
+                <span class="fs-4 fw-bold text-primary" id="progress-display">1 / {{ total_questions }}</span>
+            </div>
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">⏱️ Time</span>
+                <span class="fs-4 fw-bold text-dark" id="timer-display">00:00</span>
+            </div>
+            <div class="bg-success-subtle px-3 py-2 rounded-3 border border-success text-center">
+                <span class="d-block small text-success">🌟 Score</span>
+                <span class="fs-4 fw-bold text-success" id="score-display">100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Selector Bar -->
+    <div class="row g-2 align-items-center pt-2 border-top">
+        <div class="col-12 d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-bold text-muted small">🌐 Language:</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Select Language">
+                <a href="?lang=Assamese"
+                   class="btn {% if selected_lang == 'Assamese' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                   id="lang-btn-assamese">
+                    অসমীয়া (Assamese)
+                </a>
+                <a href="?lang=English"
+                   class="btn {% if selected_lang == 'English' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                   id="lang-btn-english">
+                    English
+                </a>
+                <a href="?lang=Hindi"
+                   class="btn {% if selected_lang == 'Hindi' %}btn-success text-white fw-bold{% else %}btn-outline-secondary{% endif %}"
+                   id="lang-btn-hindi">
+                    हिन्दी (Hindi)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if total_questions > 0 %}
+    <!-- Active Quiz Arena -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-accessible p-4 p-md-5 text-center mb-4" id="quiz-card">
+                <!-- Large Visual Badge -->
+                <div class="mb-3 text-center">
+                    <span id="question-icon" class="display-2 d-block mb-2">🌅</span>
+                    <span id="question-category-badge" class="badge bg-success-subtle text-success fs-5 px-3 py-2 border border-success">
+                        Day of the Week
+                    </span>
+                </div>
+
+                <!-- Prompt Question -->
+                <h2 class="h2 fw-bold text-dark mb-2" id="question-prompt">
+                    Which day of the week is it today?
+                </h2>
+
+                <!-- Clarification / Caregiver Configured Notice -->
+                <p class="fs-5 text-muted mb-4" id="question-clarification">
+                    Look outside or think about your morning tea routine 🌅
+                </p>
+
+                <!-- Multiple Choice Options -->
+                <div class="d-grid gap-3 mb-4" id="options-container">
+                    <!-- Populated dynamically via JS -->
+                </div>
+
+                <!-- Immediate Gentle Feedback Box -->
+                <div class="alert alert-accessible text-start p-3 p-md-4 mb-4 d-none" id="feedback-box" role="alert">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="fs-1" id="feedback-icon">🌟</span>
+                        <div class="flex-grow-1">
+                            <h3 class="h4 fw-bold mb-1" id="feedback-heading"></h3>
+                            <p class="fs-5 mb-0" id="feedback-text"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Question Button -->
+                <div class="d-flex justify-content-center">
+                    <button type="button" class="btn btn-primary-accessible btn-accessible fs-4 px-5 py-3 d-none" id="next-btn">
+                        <span>Next Question ➔</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div class="modal fade" id="completionModal" tabindex="-1" aria-labelledby="completionModalLabel" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content card-accessible border-success border-3 p-3">
+                <div class="modal-body text-center p-4">
+                    <span class="display-2 text-success d-block mb-2">🌅🌟🌅</span>
+                    <h2 class="display-6 fw-bold text-dark mb-2" id="completionModalLabel">Orientation Complete!</h2>
+                    <p class="fs-4 text-muted mb-4">You did wonderful grounding your mind with today's date and place!</p>
+
+                    <div class="row g-2 mb-4">
+                        <div class="col-4">
+                            <div class="p-2 bg-success-subtle border border-success rounded-3">
+                                <span class="d-block small text-success fw-bold">Score</span>
+                                <span class="fs-3 fw-bold text-success" id="modal-final-score">100</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-light border rounded-3">
+                                <span class="d-block small text-muted">Time</span>
+                                <span class="fs-3 fw-bold text-dark" id="modal-final-time">0s</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 bg-light border rounded-3">
+                                <span class="d-block small text-muted">Mistakes</span>
+                                <span class="fs-3 fw-bold text-dark" id="modal-final-mistakes">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="saving-feedback" class="alert alert-info alert-accessible py-2 mb-4 d-none">
+                        <span>💾 Saving your cognitive record...</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary-accessible btn-accessible fs-4 py-3" id="modal-play-again-btn">
+                            <span>🔁</span> Practice Again
+                        </button>
+                        <a href="{% url 'games:list' %}" class="btn btn-secondary-accessible btn-accessible fs-5 py-2">
+                            <span>🧩</span> More Games & Activities
+                        </a>
+                        <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-outline-secondary btn-accessible fs-5 py-2">
+                            <span>🏡</span> Back to My Space
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Client Engine Script -->
+{% if total_questions > 0 %}
+<script>
+    (function () {
+        const QUESTIONS = {{ questions_json|safe }};
+        const GAME_ID = {{ game.id }};
+        const SAVE_API_URL = "{% url 'games:api_save_session' %}";
+        const CSRF_TOKEN = "{{ csrf_token }}";
+
+        let currentIndex = 0;
+        let score = 100;
+        let mistakes = 0;
+        let secondsElapsed = 0;
+        let timerInterval = null;
+        let answeredCurrent = false;
+        let modalInstance = null;
+
+        // DOM Elements
+        const progressDisplay = document.getElementById('progress-display');
+        const timerDisplay = document.getElementById('timer-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionIcon = document.getElementById('question-icon');
+        const questionCategoryBadge = document.getElementById('question-category-badge');
+        const questionPrompt = document.getElementById('question-prompt');
+        const questionClarification = document.getElementById('question-clarification');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackHeading = document.getElementById('feedback-heading');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Timer
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(function () {
+                secondsElapsed++;
+                const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const secs = String(secondsElapsed % 60).padStart(2, '0');
+                timerDisplay.textContent = mins + ':' + secs;
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // Render Question
+        function renderQuestion(index) {
+            answeredCurrent = false;
+            const q = QUESTIONS[index];
+
+            progressDisplay.textContent = (index + 1) + ' / ' + QUESTIONS.length;
+            questionIcon.textContent = q.icon || '🌅';
+            questionCategoryBadge.textContent = q.title || 'Orientation';
+            questionPrompt.textContent = q.prompt;
+            questionClarification.textContent = q.clarification || '';
+
+            feedbackBox.classList.add('d-none');
+            nextBtn.classList.add('d-none');
+
+            optionsContainer.innerHTML = '';
+            q.options.forEach(function (optionText) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn btn-accessible btn-outline-success fs-3 py-3 text-start w-100 option-btn';
+                btn.innerHTML = '<span class="me-2">🔹</span> <span>' + optionText + '</span>';
+                btn.addEventListener('click', function () {
+                    handleOptionClick(optionText, q);
+                });
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Handle Answer
+        function handleOptionClick(selectedAnswer, q) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const isCorrect = (selectedAnswer === q.correct_answer);
+
+            document.querySelectorAll('.option-btn').forEach(function (btn) {
+                btn.disabled = true;
+                if (btn.textContent.includes(q.correct_answer)) {
+                    btn.classList.remove('btn-outline-success');
+                    btn.classList.add('btn-success', 'text-white');
+                } else if (btn.textContent.includes(selectedAnswer) && !isCorrect) {
+                    btn.classList.remove('btn-outline-success');
+                    btn.classList.add('btn-outline-danger');
+                }
+            });
+
+            feedbackBox.classList.remove('d-none');
+            if (isCorrect) {
+                feedbackBox.className = 'alert alert-success alert-accessible text-start p-3 p-md-4 mb-4';
+                feedbackIcon.textContent = '🌟';
+                feedbackHeading.textContent = 'Splendid!';
+                feedbackText.textContent = q.positive_msg;
+            } else {
+                mistakes++;
+                score = Math.max(60, 100 - (mistakes * 5));
+                scoreDisplay.textContent = score;
+
+                feedbackBox.className = 'alert alert-warning alert-accessible text-start p-3 p-md-4 mb-4';
+                feedbackIcon.textContent = '🌿';
+                feedbackHeading.textContent = 'Good try!';
+                feedbackText.textContent = q.corrective_msg;
+            }
+
+            nextBtn.classList.remove('d-none');
+            if (currentIndex === QUESTIONS.length - 1) {
+                nextBtn.innerHTML = '<span>🎉 Finish Activity & Save</span>';
+            } else {
+                nextBtn.innerHTML = '<span>Next Question ➔</span>';
+            }
+        }
+
+        nextBtn.addEventListener('click', function () {
+            if (currentIndex < QUESTIONS.length - 1) {
+                currentIndex++;
+                renderQuestion(currentIndex);
+            } else {
+                handleCompletion();
+            }
+        });
+
+        // Completion & Backend Save
+        function handleCompletion() {
+            stopTimer();
+
+            document.getElementById('modal-final-score').textContent = score;
+            document.getElementById('modal-final-time').textContent = secondsElapsed + 's';
+            document.getElementById('modal-final-mistakes').textContent = mistakes;
+
+            const savingFeedback = document.getElementById('saving-feedback');
+            savingFeedback.classList.remove('d-none');
+
+            fetch(SAVE_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': CSRF_TOKEN
+                },
+                body: JSON.stringify({
+                    game_id: GAME_ID,
+                    score: score,
+                    max_score: 100,
+                    time_taken_seconds: secondsElapsed,
+                    mistakes_count: mistakes,
+                    difficulty_level: 'EASY'
+                })
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                savingFeedback.classList.add('d-none');
+            })
+            .catch(function () {
+                savingFeedback.classList.add('d-none');
+            });
+
+            if (!modalInstance && window.bootstrap) {
+                modalInstance = new bootstrap.Modal(document.getElementById('completionModal'));
+            }
+            if (modalInstance) {
+                modalInstance.show();
+            }
+
+            // Spoken Completion Feedback
+            if (window.VoiceAssistant && window.VoiceAssistant.enabled) {
+                window.VoiceAssistant.speak("Splendid job! You completed today's daily orientation activity.");
+            }
+        }
+
+        // Play Again
+        document.getElementById('modal-play-again-btn').addEventListener('click', function () {
+            if (modalInstance) modalInstance.hide();
+            currentIndex = 0;
+            mistakes = 0;
+            score = 100;
+            secondsElapsed = 0;
+            scoreDisplay.textContent = '100';
+            timerDisplay.textContent = '00:00';
+            startTimer();
+            renderQuestion(0);
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            startTimer();
+            renderQuestion(0);
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

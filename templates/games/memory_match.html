@@ -1,0 +1,460 @@
+{% extends 'base.html' %}
+
+{% block title %}Memory Card Match - {{ game.title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<!-- Top Navigation & Status Bar -->
+<div class="card card-accessible p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <a href="{% url 'games:list' %}" class="btn btn-outline-secondary btn-sm fw-bold">
+                    ← Exit to Games
+                </a>
+                <button type="button" class="btn btn-outline-success btn-sm fw-bold" id="toggle-instructions-btn" aria-expanded="false">
+                    ℹ️ Instructions
+                </button>
+            </div>
+            <h1 class="h3 fw-bold text-dark mb-0">{{ game.title }}</h1>
+        </div>
+
+        <!-- Telemetry HUD Bar -->
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">⏱️ Time</span>
+                <span class="fs-4 fw-bold text-dark" id="timer-display">00:00</span>
+            </div>
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">🎯 Pairs</span>
+                <span class="fs-4 fw-bold text-primary" id="pairs-display">0 / 4</span>
+            </div>
+            <div class="bg-light px-3 py-2 rounded-3 border text-center">
+                <span class="d-block small text-muted">⚠️ Mistakes</span>
+                <span class="fs-4 fw-bold text-warning-emphasis" id="mistakes-display">0</span>
+            </div>
+            <div class="bg-success-subtle px-3 py-2 rounded-3 border border-success text-center">
+                <span class="d-block small text-success">🌟 Score</span>
+                <span class="fs-4 fw-bold text-success" id="score-display">100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collapsible Instructions Alert -->
+    <div class="alert alert-info alert-accessible mt-3 mb-0 d-none" id="instructions-box" role="region" aria-label="Game instructions">
+        <h2 class="h5 fw-bold text-dark mb-2">🌿 How to Play Gently:</h2>
+        <ol class="mb-2 fs-5">
+            <li>Tap any card to turn it over and reveal the familiar picture.</li>
+            <li>Tap a second card to find its matching cultural pair.</li>
+            <li>If they match, they will stay face-up! If not, they will turn back so you can try again.</li>
+            <li>Take as much time as you like. There is no timer rush or countdown pressure.</li>
+        </ol>
+        <button type="button" class="btn btn-sm btn-outline-dark fw-bold" id="hide-instructions-btn">Hide Instructions</button>
+    </div>
+</div>
+
+<!-- Difficulty Selector & Controls -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center flex-wrap gap-2" role="group" aria-label="Select Game Difficulty">
+        <span class="fw-bold me-2 fs-5">Difficulty:</span>
+        <button type="button" class="btn btn-accessible btn-outline-success difficulty-btn active" data-difficulty="EASY" data-pairs="4">
+            Easy (4 Pairs)
+        </button>
+        <button type="button" class="btn btn-accessible btn-outline-success difficulty-btn" data-difficulty="MEDIUM" data-pairs="6">
+            Medium (6 Pairs)
+        </button>
+        <button type="button" class="btn btn-accessible btn-outline-success difficulty-btn" data-difficulty="HARD" data-pairs="8">
+            Hard (8 Pairs)
+        </button>
+    </div>
+
+    <div>
+        <button type="button" class="btn btn-accent-accessible btn-accessible px-4" id="restart-game-btn">
+            <span>🔄</span> Restart Game
+        </button>
+    </div>
+</div>
+
+<!-- Card Matching Grid Arena -->
+<div class="card card-accessible p-3 p-md-5 mb-4">
+    <div class="memory-grid" id="memory-board" role="grid" aria-label="Memory card matching board">
+        <!-- Cards dynamically injected via JavaScript -->
+    </div>
+</div>
+
+<!-- Completion Modal / Card Overlay -->
+<div class="modal fade" id="completionModal" tabindex="-1" aria-labelledby="completionModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content card-accessible border-success border-3 p-3">
+            <div class="modal-body text-center p-4">
+                <span class="display-2 text-success d-block mb-2">🌟🌸🌟</span>
+                <h2 class="display-6 fw-bold text-dark mb-2" id="completionModalLabel">All Pairs Matched!</h2>
+                <p class="fs-4 text-muted mb-4">You did wonderful work matching all cultural pairs!</p>
+
+                <div class="row g-2 mb-4">
+                    <div class="col-4">
+                        <div class="p-2 bg-success-subtle border border-success rounded-3">
+                            <span class="d-block small text-success fw-bold">Score</span>
+                            <span class="fs-3 fw-bold text-success" id="modal-final-score">100</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-light border rounded-3">
+                            <span class="d-block small text-muted">Time</span>
+                            <span class="fs-3 fw-bold text-dark" id="modal-final-time">0s</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-light border rounded-3">
+                            <span class="d-block small text-muted">Mistakes</span>
+                            <span class="fs-3 fw-bold text-dark" id="modal-final-mistakes">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="saving-feedback" class="alert alert-info alert-accessible py-2 mb-4 d-none">
+                    <span>💾 Saving your cognitive record...</span>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary-accessible btn-accessible fs-4 py-3" id="modal-play-again-btn">
+                        <span>🔁</span> Play Again
+                    </button>
+                    <a href="#" class="btn btn-secondary-accessible btn-accessible fs-5 py-2" id="modal-summary-btn">
+                        <span>📊</span> View Detailed Summary
+                    </a>
+                    <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-outline-secondary btn-accessible fs-5 py-2">
+                        <span>🏡</span> Back to My Space
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cultural Items Data & Game Controller -->
+<script>
+(function () {
+    'use strict';
+
+    // 1. Cultural Items from Backend
+    const CULTURAL_ITEMS = {{ cultural_items_json|safe }};
+    const GAME_ID = {{ game.id }};
+    const CSRF_TOKEN = '{{ csrf_token }}';
+    const SAVE_API_URL = "{% url 'games:api_save_session' %}";
+
+    // 2. Game State Variables
+    let currentDifficulty = 'EASY';
+    let targetPairs = 4;
+    let matchedPairs = 0;
+    let mistakes = 0;
+    let secondsElapsed = 0;
+    let timerInterval = null;
+    let isTimerRunning = false;
+    let hasFlippedCard = false;
+    let lockBoard = false;
+    let firstCard = null;
+    let secondCard = null;
+    let lastSummaryUrl = '#';
+
+    // DOM Elements
+    const board = document.getElementById('memory-board');
+    const timerDisplay = document.getElementById('timer-display');
+    const pairsDisplay = document.getElementById('pairs-display');
+    const mistakesDisplay = document.getElementById('mistakes-display');
+    const scoreDisplay = document.getElementById('score-display');
+    const restartBtn = document.getElementById('restart-game-btn');
+    const instructionsBox = document.getElementById('instructions-box');
+    const toggleInstructionsBtn = document.getElementById('toggle-instructions-btn');
+    const hideInstructionsBtn = document.getElementById('hide-instructions-btn');
+    const modalElem = document.getElementById('completionModal');
+    let completionModal = null;
+
+    // Helper: Shuffle Array
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    // Timer Logic
+    function startTimer() {
+        if (isTimerRunning) return;
+        isTimerRunning = true;
+        timerInterval = setInterval(function () {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            timerDisplay.textContent = mins + ':' + secs;
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+    }
+
+    function resetTimer() {
+        stopTimer();
+        secondsElapsed = 0;
+        timerDisplay.textContent = '00:00';
+    }
+
+    // Score Calculation (Non-punitive, dementia-friendly)
+    function calculateScore() {
+        // Base 100 points, small 2-point penalty per mistake, minimum score 60
+        const penalty = mistakes * 2;
+        return Math.max(60, 100 - penalty);
+    }
+
+    // Initialize or Reset Board
+    function setupGame(pairCount) {
+        resetTimer();
+        board.innerHTML = '';
+        hasFlippedCard = false;
+        lockBoard = false;
+        firstCard = null;
+        secondCard = null;
+        matchedPairs = 0;
+        mistakes = 0;
+        targetPairs = pairCount;
+
+        pairsDisplay.textContent = '0 / ' + targetPairs;
+        mistakesDisplay.textContent = '0';
+        scoreDisplay.textContent = '100';
+
+        // Select items for this round
+        const shuffledPool = shuffle([...CULTURAL_ITEMS]);
+        const selectedItems = shuffledPool.slice(0, targetPairs);
+
+        // Duplicate each to create pairs
+        let cardDeck = [];
+        selectedItems.forEach(function (item) {
+            cardDeck.push({ ...item, uid: item.id + '_A' });
+            cardDeck.push({ ...item, uid: item.id + '_B' });
+        });
+
+        // Shuffle deck
+        cardDeck = shuffle(cardDeck);
+
+        // Adjust grid template columns based on pair count
+        if (targetPairs === 4) {
+            board.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        } else if (targetPairs === 6) {
+            board.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        } else {
+            board.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        }
+
+        // Render Cards
+        cardDeck.forEach(function (cardData) {
+            const card = document.createElement('div');
+            card.classList.add('memory-card');
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', 'Memory card: ' + cardData.name);
+            card.dataset.itemId = cardData.id;
+            card.dataset.name = cardData.name;
+
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front" aria-hidden="true">
+                        <span class="card-front-pattern">🌿</span>
+                        <span class="card-front-label">MemoryCare</span>
+                    </div>
+                    <div class="card-back" aria-hidden="true">
+                        <span class="card-back-icon">${cardData.icon}</span>
+                        <h3 class="card-back-title">${cardData.assamese}</h3>
+                        <small class="card-back-subtitle">${cardData.name}</small>
+                    </div>
+                </div>
+            `;
+
+            // Click & Keyboard Enter support
+            card.addEventListener('click', handleCardFlip);
+            card.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleCardFlip.call(this);
+                }
+            });
+
+            board.appendChild(card);
+        });
+    }
+
+    // Flip Card Handler
+    function handleCardFlip() {
+        if (lockBoard) return;
+        if (this === firstCard) return;
+        if (this.classList.contains('flipped') || this.classList.contains('matched')) return;
+
+        // Start timer on first card tap
+        if (!isTimerRunning) {
+            startTimer();
+        }
+
+        this.classList.add('flipped');
+
+        if (!hasFlippedCard) {
+            // First card flipped
+            hasFlippedCard = true;
+            firstCard = this;
+            return;
+        }
+
+        // Second card flipped
+        secondCard = this;
+        checkForMatch();
+    }
+
+    // Check Matching Pair
+    function checkForMatch() {
+        const isMatch = firstCard.dataset.itemId === secondCard.dataset.itemId;
+
+        if (isMatch) {
+            handleMatch();
+        } else {
+            handleMismatch();
+        }
+    }
+
+    // Match Success
+    function handleMatch() {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+
+        matchedPairs++;
+        pairsDisplay.textContent = matchedPairs + ' / ' + targetPairs;
+
+        resetTurn();
+
+        // Check completion
+        if (matchedPairs === targetPairs) {
+            handleGameCompletion();
+        }
+    }
+
+    // Mismatch
+    function handleMismatch() {
+        lockBoard = true;
+        mistakes++;
+        mistakesDisplay.textContent = mistakes;
+        scoreDisplay.textContent = calculateScore();
+
+        setTimeout(function () {
+            if (firstCard) firstCard.classList.remove('flipped');
+            if (secondCard) secondCard.classList.remove('flipped');
+            resetTurn();
+        }, 1000);
+    }
+
+    // Reset Turn Lock
+    function resetTurn() {
+        hasFlippedCard = false;
+        lockBoard = false;
+        firstCard = null;
+        secondCard = null;
+    }
+
+    // Game Completion Sequence
+    function handleGameCompletion() {
+        stopTimer();
+        const finalScore = calculateScore();
+        const savingFeedback = document.getElementById('saving-feedback');
+        const summaryBtn = document.getElementById('modal-summary-btn');
+
+        document.getElementById('modal-final-score').textContent = finalScore;
+        document.getElementById('modal-final-time').textContent = secondsElapsed + 's';
+        document.getElementById('modal-final-mistakes').textContent = mistakes;
+
+        savingFeedback.classList.remove('d-none');
+
+        // Submit Telemetry to Backend Result API
+        fetch(SAVE_API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF_TOKEN
+            },
+            body: JSON.stringify({
+                game_id: GAME_ID,
+                score: finalScore,
+                max_score: 100,
+                time_taken_seconds: secondsElapsed,
+                mistakes_count: mistakes,
+                difficulty_level: currentDifficulty
+            })
+        })
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (data) {
+            savingFeedback.classList.add('d-none');
+            if (data.status === 'success') {
+                lastSummaryUrl = data.summary_url;
+                summaryBtn.setAttribute('href', data.summary_url);
+            }
+        })
+        .catch(function () {
+            savingFeedback.classList.add('d-none');
+        });
+
+        // Show Completion Modal
+        if (!completionModal && window.bootstrap) {
+            completionModal = new bootstrap.Modal(modalElem);
+        }
+        if (completionModal) {
+            completionModal.show();
+        }
+
+        // Spoken Completion Feedback
+        if (window.VoiceAssistant && window.VoiceAssistant.enabled) {
+            window.VoiceAssistant.speak("Wonderful job! You found all matching pairs and completed the game.");
+        }
+    }
+
+    // Event Listeners for Difficulty Buttons
+    document.querySelectorAll('.difficulty-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentDifficulty = this.dataset.difficulty;
+            const pairs = parseInt(this.dataset.pairs, 10);
+            setupGame(pairs);
+        });
+    });
+
+    // Restart Button
+    restartBtn.addEventListener('click', function () {
+        setupGame(targetPairs);
+    });
+
+    // Modal Play Again Button
+    document.getElementById('modal-play-again-btn').addEventListener('click', function () {
+        if (completionModal) completionModal.hide();
+        setupGame(targetPairs);
+    });
+
+    // Instructions Toggle
+    if (toggleInstructionsBtn) {
+        toggleInstructionsBtn.addEventListener('click', function () {
+            instructionsBox.classList.toggle('d-none');
+        });
+    }
+    if (hideInstructionsBtn) {
+        hideInstructionsBtn.addEventListener('click', function () {
+            instructionsBox.classList.add('d-none');
+        });
+    }
+
+    // Initialize Game on DOM Ready
+    document.addEventListener('DOMContentLoaded', function () {
+        setupGame(4);
+    });
+})();
+</script>
+{% endblock %}

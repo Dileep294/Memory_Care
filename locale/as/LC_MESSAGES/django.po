@@ -1,0 +1,261 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MemoryCare 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-21 15:50+0530\n"
+"PO-Revision-Date: 2026-11-21 15:50+0530\n"
+"Last-Translator: MemoryCare Team\n"
+"Language-Team: Assamese <as@li.org>\n"
+"Language: as\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Navigation & Global Header
+msgid "Home"
+msgstr "গৃহ"
+
+msgid "My Dashboard"
+msgstr "মোৰ ডেচব'ৰ্ড"
+
+msgid "Patient Enrollment"
+msgstr "ৰোগী পঞ্জীয়ন"
+
+msgid "Caregiver Portal"
+msgstr "শুশ্ৰূষাকাৰী প'ৰ্টেল"
+
+msgid "Sign In"
+msgstr "প্ৰৱেশ কৰক"
+
+msgid "Sign Out"
+msgstr "প্ৰস্থান কৰক"
+
+msgid "Skip to main content"
+msgstr "মুখ্য বিষয়বস্তুলৈ যাওক"
+
+# Accessibility Bar
+msgid "Text Size:"
+msgstr "আখৰৰ আকাৰ:"
+
+msgid "A (Normal)"
+msgstr "স্বাভাৱিক"
+
+msgid "A+ (Large)"
+msgstr "ডাঙৰ"
+
+msgid "A++ (Largest)"
+msgstr "আটাইতকৈ ডাঙৰ"
+
+msgid "👁️ High Contrast"
+msgstr "👁️ উচ্চ বৈপৰীত্য"
+
+msgid "☀️ Normal View"
+msgstr "☀️ স্বাভাৱিক দৃশ্য"
+
+msgid "📞 Elderline Helpline: <strong>14567</strong> (Toll Free)"
+msgstr "📞 জ্যেষ্ঠ নাগৰিক হেল্পলাইন: <strong>14567</strong> (টোল ফ্ৰী)"
+
+msgid "🔊 Voice: ON"
+msgstr "🔊 মাত: আৰম্ভ"
+
+msgid "🔇 Voice: OFF"
+msgstr "🔇 মাত: বন্ধ"
+
+msgid "Interface Language"
+msgstr "ইন্টাৰফেচ ভাষা"
+
+msgid "Choose Interface Language"
+msgstr "পছন্দৰ ভাষা বাছক"
+
+msgid "Change Language"
+msgstr "ভাষা সলনি কৰক"
+
+# Action Buttons
+msgid "Start Playing Now"
+msgstr "এতিয়াই খেলিবলৈ আৰম্ভ কৰক"
+
+msgid "Play Again"
+msgstr "পুনৰ খেলক"
+
+msgid "Choose Another Game"
+msgstr "অন্য এটা খেল বাছক"
+
+msgid "Back to My Space"
+msgstr "মোৰ স্থানলৈ উভতি যাওক"
+
+msgid "Back to All Games"
+msgstr "সকলো খেললৈ উভতি যাওক"
+
+msgid "Back to My Daily Space"
+msgstr "মোৰ দৈনিক স্থানলৈ উভতি যাওক"
+
+msgid "I Have Taken This Medicine"
+msgstr "মই এই ঔষধ খাইছোঁ"
+
+msgid "Listen to Instructions"
+msgstr "নিৰ্দেশনা শুনক"
+
+msgid "Announce Today's Schedule"
+msgstr "আজিৰ সময়সূচী শুনক"
+
+msgid "Hear Summary"
+msgstr "সাৰাংশ শুনক"
+
+msgid "Listen to Greeting"
+msgstr "শুভেচ্ছা শুনক"
+
+msgid "Save"
+msgstr "সংৰক্ষণ কৰক"
+
+msgid "Submit"
+msgstr "দাখিল কৰক"
+
+msgid "Cancel"
+msgstr "বাতিল কৰক"
+
+msgid "Edit"
+msgstr "সম্পাদনা কৰক"
+
+msgid "Delete"
+msgstr "মচক"
+
+# Reminders & Schedule
+msgid "Today's Schedule"
+msgstr "আজিৰ সময়সূচী"
+
+msgid "Today's Medicines"
+msgstr "আজিৰ ঔষধসমূহ"
+
+msgid "Daily Routine & Activities"
+msgstr "দৈনিক নিয়ম আৰু কাৰ্যকলাপ"
+
+msgid "Appointments & Doctor Visits"
+msgstr "চিকিৎসকৰ সাক্ষাৎ"
+
+msgid "Taken"
+msgstr "গ্ৰহণ কৰা হ'ল"
+
+msgid "Upcoming"
+msgstr "আসন্ন"
+
+msgid "Due Earlier"
+msgstr "আগতে লোৱাৰ কথা আছিল"
+
+msgid "Completed"
+msgstr "সম্পূৰ্ণ হ'ল"
+
+msgid "No medications scheduled for today!"
+msgstr "আজিৰ বাবে কোনো ঔষধ নিৰ্ধাৰণ কৰা নাই!"
+
+msgid "You are all caught up. Have a peaceful day."
+msgstr "আপোনাৰ সকলো কাম সম্পূৰ্ণ। এটা শান্তিপূৰ্ণ দিন উপভোগ কৰক।"
+
+msgid "No special routine activities scheduled for today."
+msgstr "আজিৰ বাবে কোনো বিশেষ নিয়মীয়া কাম নিৰ্ধাৰণ কৰা নাই।"
+
+msgid "No doctor visits or appointments scheduled for today."
+msgstr "আজিৰ বাবে কোনো চিকিৎসকৰ সাক্ষাৎ নিৰ্ধাৰণ কৰা নাই।"
+
+# Game Instructions & Summaries
+msgid "How to Play"
+msgstr "খেলৰ নিয়ম"
+
+msgid "Simple Instructions:"
+msgstr "সহজ নিৰ্দেশনা:"
+
+msgid "Take your time: There is no rush or timer pressure. Play comfortably and enjoy the familiar pictures!"
+msgstr "সময় লওক: কোনো খৰখেদা বা সময়ৰ চাপ নাই। আৰামেৰে খেলক আৰু চিনাকি ছবিসমূহ উপভোগ কৰক!"
+
+msgid "Wonderful Job!"
+msgstr "বৰ ধুনীয়া কাম!"
+
+msgid "Score"
+msgstr "স্কোৰ"
+
+msgid "Time Played"
+msgstr "খেলৰ সময়"
+
+msgid "Mistakes"
+msgstr "ভুল"
+
+msgid "Doctor & Caregiver Notice: Your activity has been safely recorded in your cognitive health log."
+msgstr "চিকিৎসক আৰু শুশ্ৰূষাকাৰীৰ জাননী: আপোনাৰ কাৰ্যকলাপ সুৰক্ষিতভাৱে লিপিবদ্ধ কৰা হৈছে।"
+
+msgid "Choose a Cognitive Game"
+msgstr "এটা স্মৃতি খেল বাছক"
+
+# Form Labels
+msgid "First Name"
+msgstr "প্ৰথম নাম"
+
+msgid "Last Name"
+msgstr "শেষ নাম"
+
+msgid "Username"
+msgstr "ব্যৱহাৰকাৰী নাম"
+
+msgid "Account Password"
+msgstr "পাছৱৰ্ড"
+
+msgid "Age"
+msgstr "বয়স"
+
+msgid "Dementia Stage"
+msgstr "স্মৃতিভ্ৰংশৰ স্তৰ"
+
+msgid "Preferred Language"
+msgstr "পছন্দৰ ভাষা"
+
+msgid "Emergency Contact Name"
+msgstr "জৰুৰীকালীন যোগাযোগৰ ব্যক্তি"
+
+msgid "Emergency Contact Number"
+msgstr "জৰুৰীকালীন ফোন নম্বৰ"
+
+msgid "Address"
+msgstr "ঠিকনা"
+
+msgid "Interests & Hobbies"
+msgstr "আগ্রহ আৰু চখ"
+
+# Patient Dashboard Tiles
+msgid "Today's Routine"
+msgstr "আজিৰ কামকাজ"
+
+msgid "Medicine & schedules"
+msgstr "ঔষধ আৰু সময়সূচী"
+
+msgid "Play Memory Game"
+msgstr "স্মৃতি খেল খেলক"
+
+msgid "Relaxing puzzles for today"
+msgstr "আজিৰ সহজ খেল"
+
+msgid "People I Know"
+msgstr "মই জনা মানুহ"
+
+msgid "Familiar faces & voices"
+msgstr "চিনাকি মুখ আৰু মাত"
+
+msgid "Life Stories"
+msgstr "জীৱনৰ স্মৃতি"
+
+msgid "Bihu, memories & folklore"
+msgstr "বিহু, স্মৃতি আৰু লোককথা"
+
+msgid "Daily Encouragement"
+msgstr "দৈনিক প্ৰেৰণা"
+
+msgid "Remember to sip some warm water or tea, enjoy the sunlight, and smile. Your family and caregivers are right here with you."
+msgstr "অলপ কুহুমীয়া পানী বা চাহ খাওক, ৰ'দ লওক আৰু হাঁহি থাকক। আপোনাৰ পৰিয়াল আৰু শুশ্ৰূষাকাৰী আপোনাৰ কাষতেই আছে।"
+
+# Footer
+msgid "MemoryCare • North East India Elderly Support"
+msgstr "মেমৰীকেয়াৰ • উত্তৰ-পূব ভাৰতৰ জ্যেষ্ঠ নাগৰিক সহায়"
+
+msgid "Dedicated to dignity, cognitive well-being, and gentle care for families across Assam, Meghalaya, Manipur, Mizoram, Nagaland, Tripura, Arunachal Pradesh & Sikkim."
+msgstr "অসম, মেঘালয়, মণিপুৰ, মিজোৰাম, নাগালেণ্ড, ত্ৰিপুৰা, অৰুণাচল প্ৰদেশ আৰু ছিকিমৰ পৰিয়ালসমূহৰ মৰ্যাদা, বৌদ্ধিক স্বাস্থ্য আৰু যত্নৰ বাবে সমৰ্পিত।"
+
+msgid "Need immediate assistance? National Senior Citizens Helpline: <strong>14567</strong>"
+msgstr "জৰুৰী সহায়ৰ প্ৰয়োজন? ৰাষ্ট্ৰীয় জ্যেষ্ঠ নাগৰিক হেল্পলাইন: <strong>14567</strong>"

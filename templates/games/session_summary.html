@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Activity Completed" %} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="card card-accessible p-4 p-md-5 my-4 text-center border-success border-3">
+            <span class="display-2 text-success mb-2">🌟🌸🌟</span>
+            <h1 class="display-6 fw-bold text-dark mb-2">{% trans "Wonderful Job!" %}</h1>
+            <p class="fs-4 text-muted mb-3">
+                You completed <strong>{{ session.game.title }}</strong>! You did splendidly.
+            </p>
+
+            <!-- Spoken Game Feedback Button -->
+            <div class="mb-4">
+                <button type="button" 
+                        class="btn btn-outline-success btn-accessible fs-4 px-4 py-2"
+                        id="speak-summary-btn"
+                        data-voice-speak="Wonderful job! You completed {{ session.game.title }} with a score of {{ session.score }} out of {{ session.max_score }}. You did splendidly, and your progress is safely recorded."
+                        data-voice-en="Wonderful job! You completed {{ session.game.title }} with a score of {{ session.score }} out of {{ session.max_score }}. You did splendidly, and your progress is safely recorded."
+                        data-voice-as="বৰ ধুনীয়া কাম! আপুনি {{ session.game.title }} সফলতাৰে সম্পূৰ্ণ কৰিলে। আপোনাৰ স্কোৰ হৈছে {{ session.score }}। আপুনি অতি উত্তমভাৱে খেলিলে।"
+                        data-voice-hi="बहुत बढ़िया! आपने {{ session.game.title }} पूरा कर लिया है। आपका स्कोर है {{ session.score }}। आपने बहुत अच्छा खेला और आपका रिकॉर्ड सुरक्षित है।"
+                        data-voice-button-only="true">
+                    🔊 {% trans "Hear Summary" %}
+                </button>
+            </div>
+
+            <!-- Score Cards -->
+            <div class="row g-3 justify-content-center mb-4">
+                <div class="col-sm-4">
+                    <div class="card p-3 bg-success-subtle border-success">
+                        <span class="fs-6 text-success fw-bold">{% trans "Score" %}</span>
+                        <span class="display-6 fw-bold text-success">{{ session.score }}</span>
+                        <small class="text-muted">out of {{ session.max_score }}</small>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card p-3 bg-light border">
+                        <span class="fs-6 text-dark fw-bold">{% trans "Time Played" %}</span>
+                        <span class="display-6 fw-bold text-dark">{{ session.time_taken_seconds }}s</span>
+                        <small class="text-muted">Gentle pace</small>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card p-3 bg-light border">
+                        <span class="fs-6 text-dark fw-bold">{% trans "Mistakes" %}</span>
+                        <span class="display-6 fw-bold text-dark">{{ session.mistakes_count }}</span>
+                        <small class="text-muted">Very few!</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-success alert-accessible mb-4">
+                <p class="fs-5 mb-0">
+                    🌿 <strong>{% trans "Doctor & Caregiver Notice: Your activity has been safely recorded in your cognitive health log." %}</strong>
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="{% url 'games:play' session.game.slug %}" class="btn btn-primary-accessible btn-accessible px-4">
+                    <span>🔁</span> {% trans "Play Again" %}
+                </a>
+                <a href="{% url 'games:list' %}" class="btn btn-secondary-accessible btn-accessible px-4">
+                    <span>🧩</span> {% trans "Choose Another Game" %}
+                </a>
+                <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-outline-secondary btn-accessible px-4">
+                    <span>🏡</span> {% trans "Back to My Space" %}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

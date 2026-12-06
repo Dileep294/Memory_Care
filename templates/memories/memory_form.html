@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <div class="mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'memories:caregiver_overview_patient' patient.id %}" class="text-success fw-bold">Albums</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="h2 fw-bold text-dark mt-2">{{ title }}</h1>
+                <p class="text-muted fs-5">Preserve a personal milestone, cultural festival, or comforting story from North East India.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-accessible mb-4" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.title.id_for_label }}" class="form-label accessible-label">{{ form.title.label }} *</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<div class="text-danger fw-bold">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.category.id_for_label }}" class="form-label accessible-label">{{ form.category.label }} *</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<div class="text-danger fw-bold">{{ form.category.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.festival_name.id_for_label }}" class="form-label accessible-label">{{ form.festival_name.label }}</label>
+                        {{ form.festival_name }}
+                        {% if form.festival_name.errors %}<div class="text-danger fw-bold">{{ form.festival_name.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.event_date.id_for_label }}" class="form-label accessible-label">{{ form.event_date.label }}</label>
+                        {{ form.event_date }}
+                        {% if form.event_date.errors %}<div class="text-danger fw-bold">{{ form.event_date.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.photograph.id_for_label }}" class="form-label accessible-label">{{ form.photograph.label }}</label>
+                        {{ form.photograph }}
+                        {% if form.photograph.errors %}<div class="text-danger fw-bold">{{ form.photograph.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label accessible-label">{{ form.description.label }} *</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<div class="text-danger fw-bold">{{ form.description.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.voice_recording.id_for_label }}" class="form-label accessible-label">{{ form.voice_recording.label }}</label>
+                    {{ form.voice_recording }}
+                    <small class="text-muted d-block mt-1">Optional voice recording or song snippet (Max 15MB: MP3, WAV, M4A, OGG).</small>
+                    {% if form.voice_recording.errors %}<div class="text-danger fw-bold">{{ form.voice_recording.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <button type="submit" class="btn btn-primary-accessible btn-accessible px-4">
+                        <span>💾 Save Story</span>
+                    </button>
+                    <a href="{% url 'memories:caregiver_overview_patient' patient.id %}" class="btn btn-outline-secondary btn-accessible px-4">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

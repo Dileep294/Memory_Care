@@ -1,0 +1,186 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MemoryCare - Cognitive & Memory Companion{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- MemoryCare Accessible Theme CSS -->
+    <link rel="stylesheet" href="{% static 'css/memorycare.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Skip to main content for screen readers and keyboard navigation -->
+    <a href="#main-content" class="visually-hidden-focusable p-3 bg-warning text-dark fw-bold position-absolute start-0 top-0 z-3">
+        {% trans "Skip to main content" %}
+    </a>
+
+    <!-- Dementia-Friendly Accessibility & Voice Assistance Bar -->
+    <div class="accessibility-bar" role="region" aria-label="Accessibility and voice settings">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <!-- Left: Text Size & Contrast Controls -->
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <span class="fw-bold me-1">{% trans "Text Size:" %}</span>
+                <button type="button" class="accessibility-btn font-size-btn" data-size="normal" aria-label="{% trans 'Standard text size' %}">A ({% trans "A (Normal)" %})</button>
+                <button type="button" class="accessibility-btn font-size-btn" data-size="large" aria-label="{% trans 'Large text size' %}">A+ ({% trans "A+ (Large)" %})</button>
+                <button type="button" class="accessibility-btn font-size-btn" data-size="xlarge" aria-label="{% trans 'Extra large text size' %}">A++ ({% trans "A++ (Largest)" %})</button>
+                <button type="button" class="accessibility-btn ms-2" id="toggle-contrast-btn" aria-pressed="false">{% trans "👁️ High Contrast" %}</button>
+            </div>
+
+            <!-- Middle: Language Switching & Voice Assistance Controls -->
+            <div class="d-flex align-items-center flex-wrap gap-2" role="group" aria-label="Language and voice controls">
+                <!-- Interface Language Selector (Django i18n Form) -->
+                <form action="{% url 'set_language' %}" method="post" class="d-inline-flex align-items-center" id="language-switcher-form">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                    <label for="interface-lang-select" class="visually-hidden">{% trans "Choose Interface Language" %}</label>
+                    <select name="language" id="interface-lang-select" class="form-select form-select-sm fw-bold border-success text-dark" style="min-height: 38px;" onchange="this.form.submit()" aria-label="{% trans 'Choose Interface Language' %}">
+                        {% get_current_language as CURRENT_LANGUAGE %}
+                        {% for code, name in LANGUAGES %}
+                            <option value="{{ code }}" {% if code == CURRENT_LANGUAGE %}selected{% endif %}>
+                                🌐 {{ name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <!-- Voice ON/OFF Toggle Button -->
+                <button type="button" class="accessibility-btn fw-bold" id="voice-toggle-btn" aria-pressed="true" title="Turn spoken voice assistance ON or OFF">
+                    🔊 {% trans "Voice: ON" %}
+                </button>
+
+                <!-- Voice Language Selection -->
+                <label for="voice-lang-select" class="visually-hidden">{% trans "Spoken Language" %}</label>
+                <select id="voice-lang-select" class="form-select form-select-sm d-inline-block w-auto fw-bold border-success text-dark" style="min-height: 38px;" aria-label="{% trans 'Choose spoken voice language' %}">
+                    <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>🗣️ English</option>
+                    <option value="as" {% if LANGUAGE_CODE == 'as' %}selected{% endif %}>🗣️ অসমীয়া (Assamese)</option>
+                    <option value="hi" {% if LANGUAGE_CODE == 'hi' %}selected{% endif %}>🗣️ हिन्दी (Hindi)</option>
+                </select>
+
+                <!-- Voice Speed Control -->
+                <label for="voice-speed-select" class="visually-hidden">Voice Speed</label>
+                <select id="voice-speed-select" class="form-select form-select-sm d-inline-block w-auto border-secondary text-dark" style="min-height: 38px;" aria-label="Spoken speech pace">
+                    <option value="0.8">🐢 0.8x (Gentle)</option>
+                    <option value="0.9" selected>🌿 0.9x (Calm)</option>
+                    <option value="1.0">⚡ 1.0x (Normal)</option>
+                </select>
+
+                <!-- Dynamic Play/Pause/Stop Pill (active when speech is playing) -->
+                <div id="voice-playback-pill" class="badge bg-dark d-flex align-items-center gap-1 p-1 d-none" role="status" aria-live="polite">
+                    <button type="button" id="voice-playpause-btn" class="btn btn-sm btn-warning text-dark fw-bold px-2 py-1" aria-label="Pause voice playback">
+                        ⏸️ Pause
+                    </button>
+                    <button type="button" id="voice-stop-btn" class="btn btn-sm btn-danger fw-bold px-2 py-1" aria-label="Stop voice playback">
+                        ⏹️ Stop
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Helpline -->
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success-subtle text-success-emphasis border border-success px-3 py-2 fs-6">
+                    {% trans "📞 Elderline Helpline: <strong>14567</strong> (Toll Free)" %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Assistant Config State Data Tag -->
+    <div id="voice-assistant-config"
+         data-voice-enabled="{% if user.is_authenticated and user.patient_profile %}{{ user.patient_profile.voice_assistance_enabled|yesno:'true,false' }}{% else %}true{% endif %}"
+         data-voice-speed="{% if user.is_authenticated and user.patient_profile %}{{ user.patient_profile.voice_speed }}{% else %}0.9{% endif %}"
+         data-voice-lang="{% if user.is_authenticated and user.patient_profile %}{{ user.patient_profile.voice_language }}{% else %}{{ LANGUAGE_CODE|default:'en' }}{% endif %}"
+         data-patient-id="{% if user.is_authenticated and user.patient_profile %}{{ user.patient_profile.id }}{% endif %}"
+         data-csrf-token="{{ csrf_token }}"
+         class="d-none"
+         aria-hidden="true">
+    </div>
+
+    <!-- Voice Notification Area for Screen Readers & Visual Feedback -->
+    <div id="voice-notice-area" class="alert alert-info alert-accessible py-2 text-center d-none" role="alert" aria-live="assertive"></div>
+
+    <!-- Navigation Header -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-memorycare" aria-label="Main Navigation">
+            <div class="container">
+                <a class="navbar-brand" href="{% url 'core:home' %}">
+                    <span>🌿</span>
+                    <span>MemoryCare</span>
+                </a>
+                <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarMain">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:home' %}">{% trans "Home" %}</a>
+                        </li>
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:dashboard_redirect' %}">
+                                    <strong>{% trans "My Dashboard" %}</strong>
+                                </a>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                                    👤 {{ user.first_name|default:user.username }} ({{ user.get_role_display }})
+                                </span>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-warning fw-bold px-3 py-2 text-dark" href="{% url 'accounts:logout' %}">{% trans "Sign Out" %}</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:register_patient' %}">{% trans "Patient Enrollment" %}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:register_caregiver' %}">{% trans "Caregiver Portal" %}</a>
+                            </li>
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-light fw-bold px-4 py-2" href="{% url 'accounts:login' %}">{% trans "Sign In" %}</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Alerts / Messages -->
+    <div class="container mt-3" aria-live="polite">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-accessible alert-dismissible fade show d-flex align-items-center" role="alert">
+                    <div class="flex-grow-1">
+                        {{ message }}
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Main Content Landmark -->
+    <main id="main-content" role="main" class="container py-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Calming, Reassuring Footer -->
+    <footer class="py-4 mt-auto">
+        <div class="container text-center">
+            <p class="mb-1 fw-bold fs-5 text-dark">{% trans "MemoryCare • North East India Elderly Support" %}</p>
+            <p class="mb-2 text-muted">{% trans "Dedicated to dignity, cognitive well-being, and gentle care for families across Assam, Meghalaya, Manipur, Mizoram, Nagaland, Tripura, Arunachal Pradesh & Sikkim." %}</p>
+            <p class="mb-0 text-muted small">{% trans "Need immediate assistance? National Senior Citizens Helpline: <strong>14567</strong>" %}</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Accessibility & Voice Controllers -->
+    <script src="{% static 'js/accessibility.js' %}"></script>
+    <script src="{% static 'js/voice_assistant.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}People I Know & Love - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <nav aria-label="breadcrumb">
+                <a href="{% url 'accounts:patient_dashboard' %}" class="btn btn-sm btn-outline-success fw-bold mb-2">
+                    ← Back to My Daily Space
+                </a>
+            </nav>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                People I Know & Love 🌸
+            </h1>
+            <p class="fs-4 text-muted mb-0">Your beloved family, children, and lifelong friends.</p>
+        </div>
+        <div>
+            <a href="{% url 'memories:patient_stories' %}" class="btn btn-secondary-accessible btn-accessible">
+                <span>📖</span> My Life Stories
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if people %}
+    <div class="row g-4">
+        {% for person in people %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-accessible h-100 p-4 text-center d-flex flex-column">
+                    <!-- Large Recognition Portrait -->
+                    {% if person.photograph %}
+                        <img src="{{ person.photograph.url }}" alt="{{ person.name }}" class="rounded-4 border border-3 border-success mx-auto mb-3 object-fit-cover shadow-sm w-100" style="max-height: 280px;">
+                    {% else %}
+                        <div class="rounded-4 bg-success-subtle text-success d-flex align-items-center justify-content-center fw-bold fs-1 mx-auto mb-3 w-100" style="height: 240px;">
+                            👤 {{ person.name|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Identity & Relationship -->
+                    <h2 class="h3 fw-bold text-dark mb-1">{{ person.name }}</h2>
+                    <div class="mb-3">
+                        <span class="badge bg-success fs-5 px-3 py-2">
+                            {{ person.get_relationship_display }}
+                        </span>
+                    </div>
+
+                    <!-- Familiar Memory Prompt -->
+                    <div class="bg-light p-3 rounded-3 mb-3 text-start flex-grow-1">
+                        <p class="fs-5 text-dark mb-0" style="white-space: pre-line;">{{ person.short_description }}</p>
+                    </div>
+
+                    <!-- Optional Voice Note Audio Player -->
+                    {% if person.voice_note %}
+                        <div class="mt-auto pt-2 text-start">
+                            <span class="fw-bold text-success d-block mb-1 fs-6">
+                                🔊 Listen to {{ person.name }}'s Voice:
+                            </span>
+                            <audio controls class="w-100" style="min-height: 44px;">
+                                <source src="{{ person.voice_note.url }}">
+                                Your browser does not support audio playback.
+                            </audio>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card card-accessible p-5 text-center bg-light">
+        <span class="display-3 mb-2">📸</span>
+        <h2 class="h3 fw-bold">Album is Being Prepared</h2>
+        <p class="text-muted fs-4 mb-0">Your family and caregivers will add familiar photos and voice notes here soon.</p>
+    </div>
+{% endif %}
+{% endblock %}

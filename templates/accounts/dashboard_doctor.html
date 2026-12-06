@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctor Portal - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <span class="badge bg-info text-dark px-3 py-2 fs-6 mb-2">Doctor Clinical Dashboard</span>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                Dr. {{ user.first_name|default:user.username }} {{ user.last_name }}
+            </h1>
+            <p class="fs-5 text-muted mb-0">Clinical cognitive evaluation and longitudinal analysis</p>
+        </div>
+    </div>
+</div>
+
+<div class="card card-accessible p-4 mb-4">
+    <h2 class="h4 fw-bold text-dark mb-3">Assigned Patients & Cognitive Progression</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Age</th>
+                    <th>Language</th>
+                    <th>Recent Game Score</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="fw-bold">Borah, Hemanta</td>
+                    <td>74</td>
+                    <td>Assamese</td>
+                    <td>85% (Memory Match)</td>
+                    <td><span class="badge bg-success">Stable</span></td>
+                    <td><button class="btn btn-sm btn-outline-primary">View Trends</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

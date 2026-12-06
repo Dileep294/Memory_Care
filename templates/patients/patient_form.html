@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <div class="mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-1">
+                        <li class="breadcrumb-item"><a href="{% url 'accounts:caregiver_dashboard' %}" class="text-success fw-bold">Caregiver Portal</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'patients:list' %}" class="text-success fw-bold">Patients</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="h2 fw-bold text-dark mt-2">{{ title }}</h1>
+                <p class="text-muted fs-5">
+                    {% if is_edit %}
+                        Update clinical details, familiar interests, and emergency contacts for your loved one.
+                    {% else %}
+                        Fill out the details below to enroll your loved one into MemoryCare under your direct care.
+                    {% endif %}
+                </p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-accessible mb-4" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Section 1: Basic Identity -->
+                <h2 class="h4 fw-bold text-success border-bottom pb-2 mb-3">1. Identity & Account</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label accessible-label">{{ form.first_name.label }} *</label>
+                        {{ form.first_name }}
+                        {% if form.first_name.errors %}<div class="text-danger fw-bold">{{ form.first_name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label accessible-label">{{ form.last_name.label }} *</label>
+                        {{ form.last_name }}
+                        {% if form.last_name.errors %}<div class="text-danger fw-bold">{{ form.last_name.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                {% if not is_edit %}
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label accessible-label">{{ form.username.label }} *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger fw-bold">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.password.id_for_label }}" class="form-label accessible-label">{{ form.password.label }} *</label>
+                            {{ form.password }}
+                            <small class="text-muted d-block mt-1">{{ form.password.help_text }}</small>
+                            {% if form.password.errors %}<div class="text-danger fw-bold">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.relationship_type.id_for_label }}" class="form-label accessible-label">{{ form.relationship_type.label }} *</label>
+                        {{ form.relationship_type }}
+                        {% if form.relationship_type.errors %}<div class="text-danger fw-bold">{{ form.relationship_type.errors.0 }}</div>{% endif %}
+                    </div>
+                {% endif %}
+
+                <!-- Section 2: Clinical & Personal Profile -->
+                <h2 class="h4 fw-bold text-success border-bottom pb-2 mb-3 mt-4">2. Clinical & Language Profile</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="{{ form.age.id_for_label }}" class="form-label accessible-label">{{ form.age.label }} *</label>
+                        {{ form.age }}
+                        {% if form.age.errors %}<div class="text-danger fw-bold">{{ form.age.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="{{ form.dementia_stage.id_for_label }}" class="form-label accessible-label">{{ form.dementia_stage.label }} *</label>
+                        {{ form.dementia_stage }}
+                        {% if form.dementia_stage.errors %}<div class="text-danger fw-bold">{{ form.dementia_stage.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="{{ form.preferred_language.id_for_label }}" class="form-label accessible-label">{{ form.preferred_language.label }} *</label>
+                        {{ form.preferred_language }}
+                        {% if form.preferred_language.errors %}<div class="text-danger fw-bold">{{ form.preferred_language.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Section 3: Emergency & Safety -->
+                <h2 class="h4 fw-bold text-success border-bottom pb-2 mb-3 mt-4">3. Emergency Contact & Residence</h2>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.emergency_contact_name.id_for_label }}" class="form-label accessible-label">{{ form.emergency_contact_name.label }} *</label>
+                        {{ form.emergency_contact_name }}
+                        {% if form.emergency_contact_name.errors %}<div class="text-danger fw-bold">{{ form.emergency_contact_name.errors.0 }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.emergency_contact_number.id_for_label }}" class="form-label accessible-label">{{ form.emergency_contact_number.label }} *</label>
+                        {{ form.emergency_contact_number }}
+                        {% if form.emergency_contact_number.errors %}<div class="text-danger fw-bold">{{ form.emergency_contact_number.errors.0 }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.address.id_for_label }}" class="form-label accessible-label">{{ form.address.label }}</label>
+                    {{ form.address }}
+                    {% if form.address.errors %}<div class="text-danger fw-bold">{{ form.address.errors.0 }}</div>{% endif %}
+                </div>
+
+                <!-- Section 4: Reminiscence & Recognition -->
+                <h2 class="h4 fw-bold text-success border-bottom pb-2 mb-3 mt-4">4. Reminiscence & Familiarity</h2>
+                <div class="mb-3">
+                    <label for="{{ form.interests_and_hobbies.id_for_label }}" class="form-label accessible-label">{{ form.interests_and_hobbies.label }}</label>
+                    {{ form.interests_and_hobbies }}
+                    {% if form.interests_and_hobbies.errors %}<div class="text-danger fw-bold">{{ form.interests_and_hobbies.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.profile_photo.id_for_label }}" class="form-label accessible-label">{{ form.profile_photo.label }}</label>
+                    {{ form.profile_photo }}
+                    {% if form.profile_photo.errors %}<div class="text-danger fw-bold">{{ form.profile_photo.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <button type="submit" class="btn btn-primary-accessible btn-accessible px-4">
+                        <span>💾 Save Patient Profile</span>
+                    </button>
+                    <a href="{% if is_edit %}{% url 'patients:detail' patient.id %}{% else %}{% url 'patients:list' %}{% endif %}" class="btn btn-outline-secondary btn-accessible px-4">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

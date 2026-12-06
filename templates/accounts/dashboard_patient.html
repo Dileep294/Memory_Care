@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}My Space - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 rounded-4 card-accessible mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h1 class="display-6 fw-bold text-dark mb-1">
+                Namaste, {{ user.first_name|default:user.username }}! 🌸
+            </h1>
+            <p class="fs-4 text-muted mb-0">Today is a good day. Everything is safe and peaceful.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button"
+                    class="btn btn-outline-success btn-accessible fs-5 px-3 py-2 fw-bold"
+                    id="listen-greeting-btn"
+                    data-voice-speak="Namaste {{ user.first_name|default:user.username }}! Welcome to your daily space. Today is a good day. Everything is safe and peaceful."
+                    data-voice-en="Namaste {{ user.first_name|default:user.username }}! Welcome to your daily space. Today is a good day. Everything is safe and peaceful."
+                    data-voice-as="নমস্কাৰ {{ user.first_name|default:user.username }}! আপোনাৰ দৈনিক স্থানলৈ স্বাগতম। আজি এটা সুন্দৰ দিন। সকলো শান্ত আৰু সুৰক্ষিত।"
+                    data-voice-hi="नमस्ते {{ user.first_name|default:user.username }}! आपके दैनिक स्पेस में आपका स्वागत है। आज का दिन बहुत अच्छा और शांत है।"
+                    data-voice-button-only="true">
+                🔊 {% trans "Listen to Greeting" %}
+            </button>
+            <span class="badge bg-success-subtle text-success fs-5 p-3 border border-success">
+                Language: {{ user.preferred_language|default:'English' }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Big Tactile Tile: Today's Routine & Medicine -->
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'reminders:today' %}" class="patient-tile border-success bg-success-subtle">
+            <span class="patient-tile-icon">⏰</span>
+            <span class="patient-tile-title text-success">{% trans "Today's Routine" %}</span>
+            <span class="text-muted fs-6">{% trans "Medicine & schedules" %}</span>
+        </a>
+    </div>
+
+    <!-- Big Tactile Tile: Cognitive Mini-Games -->
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'games:list' %}" class="patient-tile border-info bg-info-subtle">
+            <span class="patient-tile-icon">🧩</span>
+            <span class="patient-tile-title text-dark">{% trans "Play Memory Game" %}</span>
+            <span class="text-muted fs-6">{% trans "Relaxing puzzles for today" %}</span>
+        </a>
+    </div>
+
+    <!-- Big Tactile Tile: People I Know & Photos -->
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'memories:patient_people' %}" class="patient-tile border-primary bg-primary-subtle">
+            <span class="patient-tile-icon">👥</span>
+            <span class="patient-tile-title text-primary">{% trans "People I Know" %}</span>
+            <span class="text-muted fs-6">{% trans "Familiar faces & voices" %}</span>
+        </a>
+    </div>
+
+    <!-- Big Tactile Tile: Life Stories & Festivals -->
+    <div class="col-md-6 col-lg-3">
+        <a href="{% url 'memories:patient_stories' %}" class="patient-tile border-warning bg-warning-subtle">
+            <span class="patient-tile-icon">📖</span>
+            <span class="patient-tile-title text-dark">{% trans "Life Stories" %}</span>
+            <span class="text-muted fs-6">{% trans "Bihu, memories & folklore" %}</span>
+        </a>
+    </div>
+</div>
+
+<!-- Reassurance Information Banner -->
+<div class="card card-accessible p-4 mt-5 bg-light">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h2 class="h4 fw-bold text-success mb-1">🌿 {% trans "Daily Encouragement" %}</h2>
+            <p class="fs-5 text-dark mb-0">
+                {% trans "Remember to sip some warm water or tea, enjoy the sunlight, and smile. Your family and caregivers are right here with you." %}
+            </p>
+        </div>
+        <div>
+            <a href="tel:{{ user.emergency_contact_phone|default:'14567' }}" class="btn btn-outline-danger btn-accessible px-4 py-2">
+                📞 Call Caregiver ({{ user.emergency_contact_name|default:'14567' }})
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

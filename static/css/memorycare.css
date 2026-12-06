@@ -1,0 +1,546 @@
+:root {
+    --mc-primary: #1E4D40;
+    --mc-primary-hover: #163B31;
+    --mc-secondary: #52796F;
+    --mc-secondary-hover: #405F57;
+    --mc-accent: #C77D36;
+    --mc-accent-hover: #AF6C2D;
+    --mc-bg: #FAF7F2;
+    --mc-card-bg: #FFFFFF;
+    --mc-text: #1C2522;
+    --mc-text-muted: #53625C;
+    --mc-border: #D2DDD7;
+    --mc-font-size: 1.125rem; /* 18px base */
+    --mc-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    background-color: var(--mc-bg);
+    color: var(--mc-text);
+    font-family: var(--mc-font-family);
+    font-size: var(--mc-font-size);
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Accessibility Top Bar */
+.accessibility-bar {
+    background-color: #E7EFEA;
+    border-bottom: 2px solid var(--mc-border);
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+}
+
+.accessibility-btn {
+    border: 2px solid var(--mc-primary);
+    background-color: #FFFFFF;
+    color: var(--mc-primary);
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    margin-right: 0.35rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.accessibility-btn:hover,
+.accessibility-btn:focus {
+    background-color: var(--mc-primary);
+    color: #FFFFFF;
+    outline: 3px solid var(--mc-accent);
+}
+
+/* Main Navigation */
+.navbar-memorycare {
+    background-color: var(--mc-primary);
+    box-shadow: 0 4px 12px rgba(30, 77, 64, 0.15);
+    padding: 1rem 0;
+}
+
+.navbar-memorycare .navbar-brand {
+    color: #FAF7F2;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-memorycare .nav-link {
+    color: #FAF7F2 !important;
+    font-size: 1.15rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+
+.navbar-memorycare .nav-link:hover,
+.navbar-memorycare .nav-link:focus {
+    background-color: rgba(255, 255, 255, 0.15);
+    outline: 2px solid var(--mc-accent);
+}
+
+/* Card Styling */
+.card-accessible {
+    background-color: var(--mc-card-bg);
+    border: 2px solid var(--mc-border);
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-accessible:hover {
+    border-color: var(--mc-secondary);
+    box-shadow: 0 10px 24px rgba(30, 77, 64, 0.12);
+}
+
+/* Accessible Interactive Buttons */
+.btn-accessible {
+    min-height: 52px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    transition: all 0.2s ease;
+}
+
+.btn-accessible:focus {
+    outline: 4px solid var(--mc-accent) !important;
+    outline-offset: 2px;
+}
+
+.btn-primary-accessible {
+    background-color: var(--mc-primary);
+    color: #FAF7F2;
+    border: 2px solid var(--mc-primary);
+}
+
+.btn-primary-accessible:hover {
+    background-color: var(--mc-primary-hover);
+    color: #FFFFFF;
+}
+
+.btn-secondary-accessible {
+    background-color: var(--mc-secondary);
+    color: #FFFFFF;
+    border: 2px solid var(--mc-secondary);
+}
+
+.btn-secondary-accessible:hover {
+    background-color: var(--mc-secondary-hover);
+    color: #FFFFFF;
+}
+
+.btn-accent-accessible {
+    background-color: var(--mc-accent);
+    color: #FFFFFF;
+    border: 2px solid var(--mc-accent);
+}
+
+.btn-accent-accessible:hover {
+    background-color: var(--mc-accent-hover);
+    color: #FFFFFF;
+}
+
+/* Accessible Inputs */
+.accessible-input {
+    min-height: 52px;
+    font-size: 1.2rem !important;
+    border: 2px solid var(--mc-border) !important;
+    border-radius: 10px !important;
+    padding: 0.6rem 1rem !important;
+    color: var(--mc-text) !important;
+}
+
+.accessible-input:focus {
+    border-color: var(--mc-primary) !important;
+    box-shadow: 0 0 0 4px rgba(30, 77, 64, 0.25) !important;
+    outline: none !important;
+}
+
+.accessible-label {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--mc-text);
+    margin-bottom: 0.4rem;
+}
+
+/* Patient Action Tile */
+.patient-tile {
+    min-height: 140px;
+    padding: 1.5rem;
+    text-align: center;
+    border-radius: 18px;
+    border: 3px solid var(--mc-border);
+    background: #FFFFFF;
+    text-decoration: none !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.patient-tile:hover,
+.patient-tile:focus {
+    border-color: var(--mc-primary);
+    background-color: #F1F7F4;
+    transform: translateY(-3px);
+    outline: 4px solid var(--mc-accent);
+}
+
+.patient-tile-icon {
+    font-size: 3rem;
+}
+
+.patient-tile-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--mc-primary);
+    margin: 0;
+}
+
+/* Alerts */
+.alert-accessible {
+    font-size: 1.15rem;
+    font-weight: 500;
+    border-radius: 12px;
+    border-width: 2px;
+    padding: 1rem 1.25rem;
+}
+
+/* Footer */
+footer {
+    background-color: #E7EFEA;
+    border-top: 2px solid var(--mc-border);
+    margin-top: auto;
+}
+
+/* ========================================================
+   HIGH CONTRAST THEME (WCAG 2.1 AAA Compliant)
+   ======================================================== */
+body.high-contrast {
+    --mc-bg: #000000;
+    --mc-card-bg: #121212;
+    --mc-text: #FFFFFF;
+    --mc-text-muted: #E0E0E0;
+    --mc-border: #FFE600;
+}
+
+body.high-contrast {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .navbar-memorycare {
+    background-color: #000000 !important;
+    border-bottom: 3px solid #FFE600 !important;
+}
+
+body.high-contrast .navbar-memorycare .navbar-brand,
+body.high-contrast .navbar-memorycare .nav-link {
+    color: #FFE600 !important;
+}
+
+body.high-contrast .card-accessible,
+body.high-contrast .card {
+    background-color: #121212 !important;
+    border: 3px solid #FFE600 !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .btn-accessible,
+body.high-contrast .btn-primary-accessible,
+body.high-contrast .btn-secondary-accessible,
+body.high-contrast .btn-accent-accessible {
+    background-color: #FFE600 !important;
+    color: #000000 !important;
+    border: 3px solid #FFFFFF !important;
+    font-weight: 800 !important;
+}
+
+body.high-contrast .accessible-input {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 3px solid #FFE600 !important;
+}
+
+body.high-contrast .accessibility-bar {
+    background-color: #121212 !important;
+    border-bottom: 3px solid #FFE600 !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .accessibility-btn {
+    background-color: #000000 !important;
+    color: #FFE600 !important;
+    border: 2px solid #FFE600 !important;
+}
+
+body.high-contrast .accessibility-btn.active,
+body.high-contrast .accessibility-btn[aria-pressed="true"] {
+    background-color: #FFE600 !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+}
+
+body.high-contrast select,
+body.high-contrast .form-select,
+body.high-contrast .form-control {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 3px solid #FFE600 !important;
+}
+
+body.high-contrast .alert {
+    background-color: #121212 !important;
+    color: #FFFFFF !important;
+    border: 3px solid #FFE600 !important;
+}
+
+body.high-contrast .badge {
+    background-color: #FFE600 !important;
+    color: #000000 !important;
+    border: 2px solid #FFFFFF !important;
+    font-weight: 800 !important;
+}
+
+body.high-contrast .modal-content {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 4px solid #FFE600 !important;
+}
+
+body.high-contrast a:not(.btn) {
+    color: #FFE600 !important;
+    text-decoration: underline;
+}
+
+body.high-contrast .patient-tile {
+    background-color: #121212 !important;
+    border: 3px solid #FFE600 !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .patient-tile-title {
+    color: #FFE600 !important;
+}
+
+body.high-contrast footer {
+    background-color: #000000 !important;
+    border-top: 3px solid #FFE600 !important;
+    color: #FFFFFF !important;
+}
+
+/* Visible Keyboard Focus Indicators */
+*:focus-visible {
+    outline: 4px solid var(--mc-accent) !important;
+    outline-offset: 3px !important;
+}
+
+body.high-contrast *:focus-visible {
+    outline: 4px solid #FFE600 !important;
+    outline-offset: 4px !important;
+}
+
+/* Skip to content link */
+.visually-hidden-focusable:focus {
+    position: absolute !important;
+    top: 10px !important;
+    left: 10px !important;
+    z-index: 9999 !important;
+    width: auto !important;
+    height: auto !important;
+    clip: auto !important;
+    padding: 1rem 1.5rem !important;
+    background-color: #FFE600 !important;
+    color: #000000 !important;
+    font-size: 1.25rem !important;
+    font-weight: 800 !important;
+    border: 3px solid #000000 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Tablet & Mobile Responsiveness */
+@media (max-width: 992px) {
+    .accessibility-bar .container {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    
+    .btn-accessible {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    :root {
+        --mc-font-size: 1rem;
+    }
+    
+    .accessibility-bar {
+        padding: 0.5rem;
+    }
+
+    .btn-accessible {
+        font-size: 1.1rem;
+        padding: 0.65rem 1rem;
+    }
+}
+
+
+/* ========================================================
+   MEMORY CARD MATCHING GAME STYLES
+   ======================================================== */
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+    perspective: 1000px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+    .memory-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.85rem;
+    }
+}
+
+.memory-card {
+    height: 170px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+}
+
+.memory-card:focus-visible {
+    outline: 4px solid var(--mc-accent);
+    border-radius: 16px;
+}
+
+.card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease-in-out;
+    border-radius: 16px;
+}
+
+.memory-card.flipped .card-inner,
+.memory-card.matched .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border: 3px solid var(--mc-border);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Face Down (Card Front) */
+.card-front {
+    background: linear-gradient(135deg, #1E4D40 0%, #2A6454 100%);
+    color: #FAF7F2;
+}
+
+.card-front:hover {
+    border-color: var(--mc-accent);
+    box-shadow: 0 6px 18px rgba(30, 77, 64, 0.25);
+}
+
+.card-front-pattern {
+    font-size: 2.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.card-front-label {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    opacity: 0.9;
+}
+
+/* Face Up (Card Back) */
+.card-back {
+    background-color: #FFFFFF;
+    color: var(--mc-text);
+    transform: rotateY(180deg);
+    padding: 0.5rem;
+}
+
+.card-back-icon {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 0.35rem;
+}
+
+.card-back-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--mc-primary);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.card-back-subtitle {
+    font-size: 0.9rem;
+    color: var(--mc-text-muted);
+}
+
+/* Matched Card State */
+.memory-card.matched .card-back {
+    border-color: #198754;
+    background-color: #F1FBF4;
+    animation: matchPulse 0.4s ease-in-out;
+}
+
+@keyframes matchPulse {
+    0% { transform: rotateY(180deg) scale(1); }
+    50% { transform: rotateY(180deg) scale(1.08); }
+    100% { transform: rotateY(180deg) scale(1); }
+}
+
+/* High Contrast mode for Memory Cards */
+body.high-contrast .card-front {
+    background: #000000 !important;
+    border: 3px solid #FFE600 !important;
+    color: #FFE600 !important;
+}
+
+body.high-contrast .card-back {
+    background: #121212 !important;
+    border: 3px solid #FFFFFF !important;
+    color: #FFFFFF !important;
+}
+
+body.high-contrast .card-back-title {
+    color: #FFE600 !important;
+}
+
+body.high-contrast .memory-card.matched .card-back {
+    border: 3px solid #00FF66 !important;
+}

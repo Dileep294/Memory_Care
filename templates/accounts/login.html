@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In - MemoryCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card card-accessible p-4 p-md-5 my-3">
+            <div class="text-center mb-4">
+                <span class="fs-1">🔑</span>
+                <h1 class="h2 fw-bold text-dark mt-2">Welcome Back</h1>
+                <p class="text-muted fs-5">Please enter your username and password below.</p>
+            </div>
+
+            <form method="post" action="{% url 'accounts:login' %}" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-accessible mb-3" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="mb-4">
+                    <label for="{{ form.username.id_for_label }}" class="form-label accessible-label">
+                        {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <div class="text-danger mt-1 fw-bold fs-6">
+                            {{ form.username.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label for="{{ form.password.id_for_label }}" class="form-label accessible-label">
+                        {{ form.password.label }}
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-danger mt-1 fw-bold fs-6">
+                            {{ form.password.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary-accessible btn-accessible">
+                        <span>Sign In Securely</span>
+                    </button>
+                </div>
+            </form>
+
+            <hr class="my-4">
+
+            <div class="text-center">
+                <p class="fs-5 mb-2">New to MemoryCare?</p>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                    <a href="{% url 'accounts:register_patient' %}" class="btn btn-outline-success fw-bold py-2 px-3">
+                        Register as Patient
+                    </a>
+                    <a href="{% url 'accounts:register_caregiver' %}" class="btn btn-outline-secondary fw-bold py-2 px-3">
+                        Register as Caregiver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
